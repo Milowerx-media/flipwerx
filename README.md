@@ -43,7 +43,8 @@ Loopwerx opens with a small example: a face whose mouth is a symbol, with the mo
 - Solid colours and linear or radial gradients.
 
 ### Deforming
-- **Lattice (W):** a 4 by 4 mesh lattice for bending a symbol, including its middle. Clicking a plain drawing wraps it in a symbol for you.
+- **Transform (Q):** scale, rotate and skew any selection, one object or many, drawings, symbols and pictures alike. Ctrl or Cmd on a corner distorts it, and Ctrl or Cmd with Shift gives perspective. The pivot can be dragged, and there are buttons to flip.
+- **Warp (W):** a 4 by 4 grid of 16 points for bending artwork, including its middle. Select art (the Lasso works well), press W, and the grid appears. Shift-click points or drag around them to lasso several, then move only those.
 - **Bones that bend artwork (X):** drag across a drawing to add a bone, then drag from its tip to add the next. Drag a bone to bend the drawing using inverse kinematics.
   - Joints keep their thickness: the outside rounds off and the inside creases.
   - Poses sit on their own track, so you draw once and pose on any frame. Poses ease into each other.
@@ -73,7 +74,8 @@ Loopwerx opens with a small example: a face whose mouth is a symbol, with the mo
 | V | Selection | F5 / Shift+F5 | Insert / remove frame |
 | A | Subselection | F6 / Shift+F6 | Insert / clear keyframe |
 | L | Lasso | F7 | Insert blank keyframe |
-| W | Lattice | F8 | Convert to symbol |
+| Q | Transform | Ctrl/Cmd+drag corner | Distort (add Shift for perspective) |
+| W | Warp | F8 | Convert to symbol |
 | Y | Pencil | T | Toggle tween |
 | B | Brush | Enter | Play / stop |
 | P | Textured brush | , and . | Previous / next frame |

@@ -2,6 +2,14 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.10.0 (2026-12-13)
+
+- Transform tool (Q): scale, rotate and skew anything you select, including several objects and symbols at once. Ctrl or Cmd on a corner distorts it; add Shift for perspective. The pivot can be dragged, and there are flip buttons.
+- The Lattice is now called Warp (W). Switching to it with art selected wraps that art so the 16-point grid can bend it straight away.
+- Drag around warp points to lasso them, or Shift-click to pick several, then move only those.
+- The Lasso picks objects that are mostly inside it, and tells you how to transform or warp them next.
+- Pictures can be distorted and warped too.
+
 ## 0.9.0 (2026-11-25)
 
 First numbered version. It includes everything built so far, plus:

@@ -108,6 +108,13 @@ label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12
 .overlay .rline{stroke:var(--sel);vector-effect:non-scaling-stroke}
 .overlay .wring{fill:none;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:4 3;filter:drop-shadow(0 0 1px #000)}
 #stage.wpainting{cursor:crosshair}
+.overlay .tfbox{fill:none;stroke:#0a84ff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.overlay .tfskew{stroke:transparent;cursor:ew-resize;pointer-events:stroke}
+.overlay .tfrot{fill:transparent;cursor:alias;pointer-events:all}
+.overlay .tfh,.overlay .tfpv{pointer-events:all}
+.overlay .tfh{fill:#fff;stroke:#0a84ff;stroke-width:1.3;vector-effect:non-scaling-stroke;cursor:nwse-resize}
+.overlay .tfh.e{cursor:move}
+.overlay .tfpv{fill:#fff;stroke:#ff9f0a;stroke-width:2;vector-effect:non-scaling-stroke;cursor:move}
 .overlay .rbone{fill:rgba(90,200,250,.3);stroke:#5ac8fa;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:grab}
 .overlay .rbone.on{fill:rgba(255,159,10,.45);stroke:#ff9f0a}
 .overlay .rbone.dim{opacity:.4}
@@ -361,7 +368,8 @@ details td:first-child{font-family:var(--mono);color:var(--accent);white-space:n
     <button class="tool" data-tool="select" title="Selection (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg><kbd>V</kbd></button>
     <button class="tool" data-tool="subsel" title="Subselection (A): drag individual points"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor"/></svg><kbd>A</kbd></button>
     <button class="tool" data-tool="lasso" title="Lasso (L): draw around objects to select them"><svg viewBox="0 0 24 24"><path d="M12 5c5 0 8 2 8 5s-4 5-8 5c-3 0-6-1-7-3"/><path d="M5 12c-1-3 2-7 7-7"/><path d="M7 14c-1 2 0 5-2 6"/></svg><kbd>L</kbd></button>
-    <button class="tool" data-tool="lattice" title="Lattice (W): bend a symbol with a grid of points"><svg viewBox="0 0 24 24"><path d="M4 5c5 2 11 2 16 0M4 12c5 1.5 11 1.5 16 0M4 19c5-2 11-2 16 0M4 5v14M12 5.6v13M20 5v14"/></svg><kbd>W</kbd></button>
+    <button class="tool" data-tool="transform" title="Transform (Q): scale, rotate, skew, distort and perspective"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg><kbd>Q</kbd></button>
+    <button class="tool" data-tool="lattice" title="Warp (W): bend with a 16-point grid"><svg viewBox="0 0 24 24"><path d="M4 5c5 2 11 2 16 0M4 12c5 1.5 11 1.5 16 0M4 19c5-2 11-2 16 0M4 5v14M12 5.6v13M20 5v14"/></svg><kbd>W</kbd></button>
     <button class="tool" data-tool="pencil" title="Pencil (Y): an even line in the stroke colour, with ink, smooth and straighten"><svg viewBox="0 0 24 24"><path d="M4 20l2-6L16 4l4 4-10 10z"/></svg><kbd>Y</kbd></button>
     <button class="tool" data-tool="brush" title="Brush (B): solid strokes in the fill colour that thicken with pen pressure"><svg viewBox="0 0 24 24"><path d="M4 19c3 0 4-2 4-4s2-3 3-3 3 1 3 3-1 4-4 4H4z"/><path d="M12 12l8-8"/></svg><kbd>B</kbd></button>
     <button class="tool" data-tool="paint" title="Textured brush (P): soft, airbrushed and textured paint, like the Milo Soft Brushes"><svg viewBox="0 0 24 24"><circle cx="9" cy="15" r="5" opacity=".35" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="2.4" fill="currentColor" stroke="none"/><path d="M13 11l7-7"/><circle cx="17.5" cy="15.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="19" r=".7" fill="currentColor" stroke="none"/><circle cx="19" cy="19.5" r=".6" fill="currentColor" stroke="none"/></svg><kbd>P</kbd></button>
@@ -974,6 +982,7 @@ function primsEl(e, off, depth) {
   else if (e.type === 'fill') p = { rings: e.rings, closed: true, fill: e.fill, stroke: strokeOf(e), sw: e.sw || 0, rule: 'evenodd' };
   else if (e.type === 'image') { const G = IMG_GRID, g = []; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) g.push([i / G * e.w, j / G * e.h]); p = { img: e.img, rings: [g], sw: 1 }; }
   else if (e.type === 'dabs') { const c = [], rs = [], ps = []; for (let i = 0; i < e.pts.length; i += 4) { c.push([e.pts[i], e.pts[i + 1]]); rs.push(e.pts[i + 2]); ps.push(e.pts[i + 3]); } p = { dabs: true, rings: [c], rs, ps, sw: 1, color: e.color, b: e.b, erase: e.erase }; }
+  if (p && e.type === 'image' && e.lattice) p = warpPrims([p], e.lattice)[0];
   if (p) p.grad = e.grad || null;
   return p ? [mp(p)] : [];
 }
@@ -1348,6 +1357,147 @@ function latticePrims(e, off, depth) {
   const sym = P.symbols[e.sym]; if (!sym || depth >= 24) return [];
   return warpPrims(primsOf(sym.tl, innerFrame(e, off), depth + 1, e.lov), e.lattice);
 }
+/* ---------- Transform tool (Q): scale, rotate, skew, distort and perspective on any selection ----------
+   The box is a quad; dragging it maps the old quad to the new one (a homography) and every selected object follows.
+   Plain scaling and turning only change an object's position, scale and angle. Skew, distort and perspective
+   reshape drawings point by point, and bend symbols and pictures with their 16-point warp grid. */
+let tfx = null, tfMode = 'free';
+const mulM = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+function homog(src, dst) {
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+    const d = A[c][c] || 1e-12;
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const k = A[r][c] / d; if (!k) continue; for (let j = c; j < 8; j++) A[r][j] -= k * A[c][j]; B[r] -= k * B[c]; }
+  }
+  return B.map((b, i) => b / (A[i][i] || 1e-12));
+}
+const hApply = (h, x, y) => { const w = h[6] * x + h[7] * y + 1 || 1e-9; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+const quadArea = q => { let a = 0; for (let i = 0; i < 4; i++) { const p = q[i], n = q[(i + 1) % 4]; a += p[0] * n[1] - n[0] * p[1]; } return a / 2; };
+function inQuad(q, x, y) { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+const tfVer = () => docVer + ':' + hi;
+function tfSig() { return (C().sym || '') + '|' + C().frame + '|' + [...sel].sort().join(','); }
+function tfBox() {
+  const items = selItems(); if (!items.length) return null; const rings = [];
+  for (const it of items) { const e = dispEl(it.el.id) || it.el; for (const p of primsEl(e, C().frame - it.key.f, 0)) { if (p.dabs) { const r = p.rings[0]; p.rs.forEach((rad, i) => { const q = r[i]; rings.push([[q[0] - rad, q[1] - rad], [q[0] + rad, q[1] + rad]]); }); } else for (const r of p.rings) rings.push(r); } }
+  if (!rings.length) return null;
+  let [x, y, w, h] = ptsBox(rings); if (w < 1) { x -= 0.5; w = 1; } if (h < 1) { y -= 0.5; h = 1; }
+  return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+}
+function tfEnsure() {
+  const sig = tfSig();
+  if (tfx && tfx.sig === sig && tfx.keep && tfx.ver !== tfVer()) { tfx.ver = tfVer(); tfx.keep = false; }
+  if (!tfx || tfx.sig !== sig || tfx.ver !== tfVer()) { const q = tfBox(); tfx = q ? { sig, ver: tfVer(), q, pivot: [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2] } : null; }
+  return tfx;
+}
+function tfElement(e0, H, aff, sc) {
+  const M = elMatrix(e0);
+  if (aff) {
+    const N = mulM([H[0], H[3], H[1], H[4], H[2], H[5]], M), sx = Math.hypot(N[0], N[1]), sy0 = Math.hypot(N[2], N[3]), det = N[0] * N[3] - N[1] * N[2], dot = N[0] * N[2] + N[1] * N[3];
+    if (Math.abs(dot) <= 1e-4 * (sx * sy0 || 1)) return Object.assign(clone(e0), { x: r2(N[4]), y: r2(N[5]), sx: +sx.toFixed(5), sy: +(det < 0 ? -sy0 : sy0).toFixed(5), rot: +(Math.atan2(N[1], N[0]) * 180 / Math.PI).toFixed(3) });
+  }
+  const map = (x, y) => { const w = mapM(M, x, y); return hApply(H, w[0], w[1]); }, mapR = r => r.map(q => { const v = map(q[0], q[1]); return [r2(v[0]), r2(v[1])]; });
+  if (e0.type === 'instance' || e0.type === 'image') {
+    const box = e0.type === 'image' ? [0, 0, e0.w, e0.h] : symRawBox(e0.sym);
+    const L0 = e0.lattice || (box ? defaultLattice(box, 4) : null); if (!L0) return clone(e0);
+    const Mi = invM(M);
+    return Object.assign(clone(e0), { lattice: { n: L0.n, box: L0.box.slice(), mode: L0.mode || 'mesh', pts: L0.pts.map(p => { const w = map(p[0], p[1]), q = mapM(Mi, w[0], w[1]); return [r2(q[0]), r2(q[1])]; }) } });
+  }
+  const s0 = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])) * sc, o = Object.assign(clone(e0), { x: 0, y: 0, sx: 1, sy: 1, rot: 0 });
+  if (o.sw) o.sw = +(o.sw * s0).toFixed(3);
+  if (e0.clip && e0.clip.length) o.clip = e0.clip.map(mapR);
+  if (e0.type === 'rect') { delete o.w; delete o.h; return Object.assign(o, { type: 'path', pts: mapR([[0, 0], [e0.w, 0], [e0.w, e0.h], [0, e0.h]]), straight: true, closed: true }); }
+  if (e0.type === 'ellipse') { const r = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; r.push([Math.cos(t) * e0.rx, Math.sin(t) * e0.ry]); } delete o.rx; delete o.ry; return Object.assign(o, { type: 'path', pts: mapR(r), straight: false, closed: true }); }
+  if (e0.type === 'path') { o.pts = mapR(e0.pts); return o; }
+  if (e0.type === 'dabs') { const pts = e0.pts.slice(); for (let i = 0; i < pts.length; i += 4) { const v = map(pts[i], pts[i + 1]); pts[i] = r2(v[0]); pts[i + 1] = r2(v[1]); pts[i + 2] = +(pts[i + 2] * s0).toFixed(2); } o.pts = pts; return o; }
+  if (e0.rings) { o.rings = e0.rings.map(mapR); return o; }
+  if (Array.isArray(e0.pts) && Array.isArray(e0.pts[0])) { o.pts = mapR(e0.pts); return o; }
+  return clone(e0);
+}
+function tfApplyQuad(d, nq) {
+  const H = homog(d.q0, nq), size = Math.max(1, Math.abs(d.q0[2][0] - d.q0[0][0]) + Math.abs(d.q0[2][1] - d.q0[0][1]));
+  const aff = Math.abs(H[6]) * size < 1e-6 && Math.abs(H[7]) * size < 1e-6, sc = Math.sqrt(Math.abs(quadArea(nq) / (quadArea(d.q0) || 1)));
+  for (const [, o] of d.orig) { const i = o.key.els.findIndex(x => x.id === o.id); if (i >= 0) o.key.els[i] = tfElement(o.el0, H, aff, sc); }
+  tfx.q = nq; tfx.pivot = hApply(H, d.pv0[0], d.pv0[1]);
+}
+function startTf(kind, p, ev) {
+  if (!selItems().length) return;
+  if (selItems().some(it => curTL().layers[it.li].locked)) { toast('This layer is locked'); return; }
+  autoKey(selItems().map(it => it.li)); splitParts();
+  const T = tfEnsure(); if (!T) return;
+  const orig = new Map(); for (const it of selItems()) orig.set(it.el.id, { id: it.el.id, key: it.key, el0: clone(it.el) });
+  drag = { mode: 'tf', kind, p0: [p.x, p.y], q0: T.q.map(c => c.slice()), pv0: T.pivot.slice(), orig, changed: false };
+}
+/* run a transform from code, e.g. flip */
+function tfProgram(fn) {
+  const T = tfEnsure(); if (!T) return; startTf('prog', { x: 0, y: 0 }, {}); if (!drag) return;
+  tfApplyQuad(drag, fn(drag.q0.map(c => c.slice()), drag.pv0)); drag = null; if (tfx) { tfx.keep = true; tfx.sig = tfSig(); } commit();
+}
+function tfMove(ev) {
+  const d = drag, q = toLocal(editG, ev.clientX, ev.clientY), P0 = d.q0, k = d.kind, pv0 = d.pv0;
+  const dx = q.x - d.p0[0], dy = q.y - d.p0[1], mode = (ev.ctrlKey || ev.metaKey) ? (ev.shiftKey ? 'persp' : 'distort') : tfMode;
+  let nq = P0.map(c => c.slice());
+  const u = [P0[1][0] - P0[0][0], P0[1][1] - P0[0][1]], v = [P0[3][0] - P0[0][0], P0[3][1] - P0[0][1]], det = u[0] * v[1] - u[1] * v[0] || 1e-9;
+  const toUV = (x, y) => [(x * v[1] - y * v[0]) / det, (u[0] * y - u[1] * x) / det], fromUV = (a, b) => [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+  const scaleAbout = (an, su, sv) => P0.map(c => { const [a, b] = toUV(c[0] - an[0], c[1] - an[1]), w = fromUV(a * su, b * sv); return [an[0] + w[0], an[1] + w[1]]; });
+  if (k === 'pv') { tfx.pivot = [pv0[0] + dx, pv0[1] + dy]; drawOverlay(); return; }
+  if (k === 'move') nq = P0.map(c => [c[0] + dx, c[1] + dy]);
+  else if (k[0] === 'r') {
+    let da = Math.atan2(q.y - pv0[1], q.x - pv0[0]) - Math.atan2(d.p0[1] - pv0[1], d.p0[0] - pv0[0]); if (ev.shiftKey) da = Math.round(da / (Math.PI / 12)) * Math.PI / 12;
+    const c = Math.cos(da), sn = Math.sin(da); nq = P0.map(p => { const x = p[0] - pv0[0], y = p[1] - pv0[1]; return [pv0[0] + c * x - sn * y, pv0[1] + sn * x + c * y]; });
+    $('#fcount').textContent = `Rotate ${Math.round(da * 180 / Math.PI)}°`;
+  } else if (k[0] === 'c') {
+    const i = +k[1];
+    if (mode === 'distort') nq[i] = [P0[i][0] + dx, P0[i][1] + dy];
+    else if (mode === 'persp') {
+      const [a, b] = toUV(dx, dy), ul = Math.hypot(u[0], u[1]) || 1, vl = Math.hypot(v[0], v[1]) || 1;
+      if (Math.abs(a) * ul >= Math.abs(b) * vl) { const w = fromUV(a, 0), j = i ^ 1; nq[i] = [P0[i][0] + w[0], P0[i][1] + w[1]]; nq[j] = [P0[j][0] - w[0], P0[j][1] - w[1]]; }
+      else { const w = fromUV(0, b), j = 3 - i; nq[i] = [P0[i][0] + w[0], P0[i][1] + w[1]]; nq[j] = [P0[j][0] - w[0], P0[j][1] - w[1]]; }
+    } else {
+      const an = ev.altKey ? pv0 : P0[(i + 2) % 4], [a0, b0] = toUV(P0[i][0] - an[0], P0[i][1] - an[1]), [a1, b1] = toUV(q.x - an[0], q.y - an[1]);
+      let su = a0 ? a1 / a0 : 1, sv = b0 ? b1 / b0 : 1;
+      if (ev.shiftKey) { const s0 = (a1 * a0 + b1 * b0) / ((a0 * a0 + b0 * b0) || 1); su = sv = s0; }
+      nq = scaleAbout(an, su, sv); $('#fcount').textContent = `Scale ${Math.round(su * 100)}% × ${Math.round(sv * 100)}%`;
+    }
+  } else if (k[0] === 'e') {
+    const i = +k[1], j = (i + 1) % 4;
+    if (mode === 'distort' || mode === 'persp') { nq[i] = [P0[i][0] + dx, P0[i][1] + dy]; nq[j] = [P0[j][0] + dx, P0[j][1] + dy]; }
+    else {
+      const o1 = (i + 2) % 4, o2 = (i + 3) % 4, mid = [(P0[i][0] + P0[j][0]) / 2, (P0[i][1] + P0[j][1]) / 2], an = ev.altKey ? pv0 : [(P0[o1][0] + P0[o2][0]) / 2, (P0[o1][1] + P0[o2][1]) / 2];
+      const [a0, b0] = toUV(mid[0] - an[0], mid[1] - an[1]), [a1, b1] = toUV(q.x - an[0], q.y - an[1]);
+      nq = i % 2 === 0 ? scaleAbout(an, 1, b0 ? b1 / b0 : 1) : scaleAbout(an, a0 ? a1 / a0 : 1, 1);
+    }
+  } else if (k[0] === 's') {
+    const i = +k[1], j = (i + 1) % 4, ex = P0[j][0] - P0[i][0], ey = P0[j][1] - P0[i][1], el = Math.hypot(ex, ey) || 1, t = (dx * ex + dy * ey) / el;
+    let w = [ex / el * t, ey / el * t];
+    if (mode === 'distort' || mode === 'persp') w = [dx, dy];
+    nq[i] = [P0[i][0] + w[0], P0[i][1] + w[1]]; nq[j] = [P0[j][0] + w[0], P0[j][1] + w[1]];
+    $('#fcount').textContent = 'Skew';
+  } else return;
+  d.changed = true; tfApplyQuad(d, nq); renderStage();
+}
+function drawTf() {
+  const T = tfEnsure(); if (!T) return;
+  const k = 1 / screenScale(), q = T.q, g = S('g', { class: 'tfx' });
+  g.appendChild(S('path', { class: 'tfbox', d: 'M' + q.map(c => c[0] + ' ' + c[1]).join('L') + 'Z' }));
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; g.appendChild(S('line', { class: 'tfskew', x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': 10 * k, 'data-tq': 's' + i })); }
+  for (let i = 0; i < 4; i++) g.appendChild(S('circle', { class: 'tfrot', cx: q[i][0], cy: q[i][1], r: 20 * k, 'data-tq': 'r' + i }));
+  for (let i = 0; i < 4; i++) g.appendChild(S('rect', { class: 'tfh', x: q[i][0] - 4.5 * k, y: q[i][1] - 4.5 * k, width: 9 * k, height: 9 * k, 'data-tq': 'c' + i }));
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; g.appendChild(S('rect', { class: 'tfh e', x: (a[0] + b[0]) / 2 - 4 * k, y: (a[1] + b[1]) / 2 - 4 * k, width: 8 * k, height: 8 * k, 'data-tq': 'e' + i })); }
+  g.appendChild(S('circle', { class: 'tfpv', cx: T.pivot[0], cy: T.pivot[1], r: 5 * k, 'data-tq': 'pv' }));
+  for (const n of g.querySelectorAll('[data-tq]')) { const t = n.getAttribute('data-tq'); n.appendChild(S('title')).textContent = { c: 'Drag to scale (Shift keeps proportions). Ctrl/Cmd-drag to distort this corner, Ctrl/Cmd+Shift for perspective.', e: 'Drag to stretch one side. Ctrl/Cmd-drag moves the whole side.', s: 'Drag along this edge to skew', r: 'Drag to rotate (Shift snaps to 15°)', p: 'Pivot: rotation and Alt-scaling happen around this point. Drag to move it.' }[t[0]]; }
+  overlayG.appendChild(g);
+}
+function tfSection() {
+  if (tool !== 'transform' || playing) return '';
+  const n = sel.size, m = tfMode;
+  return `<div class="blk"><h2>Transform</h2>
+    <div class="seg" role="group" aria-label="Transform mode"><button data-act="tfm-free" class="${m === 'free' ? 'on' : ''}">Scale, rotate, skew</button><button data-act="tfm-distort" class="${m === 'distort' ? 'on' : ''}">Distort</button><button data-act="tfm-persp" class="${m === 'persp' ? 'on' : ''}">Perspective</button></div>
+    <p class="hint" style="margin:6px 0">${n ? `${n} object${n > 1 ? 's' : ''} selected.` : 'Click art to select it, drag a box around it, or lasso it first with L.'} Corners scale (Shift keeps proportions), side handles stretch, just outside a corner rotates, and dragging along an edge skews. Hold Ctrl or Cmd on a corner to distort it, add Shift for perspective. Alt scales around the pivot, which you can drag.</p>
+    ${n ? `<div class="btns"><button data-act="tfflipx">Flip horizontal</button><button data-act="tfflipy">Flip vertical</button><button data-act="tfreset">Square up the box</button></div>` : ''}</div>`;
+}
 function invMap(e, p) {
   const a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = p.x - e.x, dy = p.y - e.y;
   return { x: (c * dx + s * dy) / (e.sx || 1e-6), y: (-s * dx + c * dy) / (e.sy || 1e-6) };
@@ -1380,8 +1530,9 @@ function ptsBox(rings) {
   for (const r of rings || []) for (const q of r) { x1 = Math.min(x1, q[0]); y1 = Math.min(y1, q[1]); x2 = Math.max(x2, q[0]); y2 = Math.max(y2, q[1]); }
   return isFinite(x1) ? [x1, y1, x2 - x1, y2 - y1] : [0, 0, 0, 0];
 }
+const imgPrim = e => { const G = IMG_GRID, g = []; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) g.push([i / G * e.w, j / G * e.h]); return { img: e.img, rings: [g], sw: 1 }; };
 function geomBox(e) {
-  if (e.type === 'image') return [0, 0, e.w, e.h];
+  if (e.type === 'image') return e.lattice ? ptsBox([e.lattice.pts]) : [0, 0, e.w, e.h];
   if (e.type === 'rect') return [0, 0, e.w, e.h];
   if (e.type === 'ellipse') return [-e.rx, -e.ry, 2 * e.rx, 2 * e.ry];
   if (e.type === 'path') return ptsBox([e.pts]);
@@ -1610,7 +1761,8 @@ function renderEl(e, off, depth, interactive) {
     else n = p;
   } else if (e.type === 'image') {
     const r = imgStore.get(e.img);
-    n = r ? S('image', { href: r.data, x: 0, y: 0, width: e.w, height: e.h, preserveAspectRatio: 'none' }) : S('rect', { x: 0, y: 0, width: e.w, height: e.h, fill: '#ccc', stroke: '#999', 'stroke-dasharray': '6 4' });
+    if (r && e.lattice) { n = S('g'); latticeSVG(n, warpPrims([imgPrim(e)], e.lattice)); }
+    else n = r ? S('image', { href: r.data, x: 0, y: 0, width: e.w, height: e.h, preserveAspectRatio: 'none' }) : S('rect', { x: 0, y: 0, width: e.w, height: e.h, fill: '#ccc', stroke: '#999', 'stroke-dasharray': '6 4' });
   } else if (e.type === 'dabs') {
     const r = liveDab === e ? null : dabsRender(e.pts, e.color, e.b, e.erase, dabK(), true);
     n = r ? S('image', { href: r.url, x: r2(r.x), y: r2(r.y), width: r2(r.w), height: r2(r.h), preserveAspectRatio: 'none' }) : S('g');
@@ -1711,7 +1863,7 @@ function drawEl(c, e, off, depth) {
     c.restore(); return;
   }
   c.save(); applyXf(c, e); c.lineJoin = 'round'; c.lineCap = 'round';
-  if (e.type === 'image') { const el = imgEl(e.img); if (el) { c.globalAlpha *= a; if (e.clip && e.clip.length) c.clip(new Path2D(ringsD(e.clip)), 'evenodd'); c.drawImage(el, 0, 0, e.w, e.h); } c.restore(); return; }
+  if (e.type === 'image') { const el = imgEl(e.img); if (el) { c.globalAlpha *= a; if (e.clip && e.clip.length) c.clip(new Path2D(ringsD(e.clip)), 'evenodd'); if (e.lattice) drawWarpedImage(c, el, warpPrims([imgPrim(e)], e.lattice)[0]); else c.drawImage(el, 0, 0, e.w, e.h); } c.restore(); return; }
   if (e.type === 'dabs') {
     const m = c.getTransform(), r = dabsRender(e.pts, e.color, e.b, e.erase, clamp(Math.hypot(m.a, m.b), .5, 4), false);
     if (r) { c.globalAlpha *= a; if (e.erase) c.globalCompositeOperation = 'destination-out'; if (e.clip && e.clip.length) c.clip(new Path2D(ringsD(e.clip)), 'evenodd'); c.drawImage(r.cv, r.x, r.y, r.w, r.h); }
@@ -1834,6 +1986,8 @@ function drawOverlay() {
   if ((tool === 'bone' || tool === 'select') && !playing) { drawBones(); drawRigs(); }
   if (wpaint && !playing) { wRing = S('circle', { class: 'wring', cx: -1e5, cy: -1e5, r: wbrush.size / 2, 'pointer-events': 'none' }); overlayG.appendChild(wRing); }
   if (tool === 'subsel' && sel.size === 1 && !playing) drawSubPoints([...sel][0]);
+  if (tool === 'transform' && sel.size && !playing && !(drag && drag.mode === 'marquee')) drawTf();
+  if (latMarq && latMarq.pts && latMarq.pts.length > 1) overlayG.appendChild(S('path', { class: 'marq', d: 'M' + latMarq.pts.map(q => q.x + ' ' + q.y).join('L') + 'Z' }));
   if (lasso && lasso.pts.length > 1) overlayG.appendChild(S('path', { class: 'marq', d: 'M' + lasso.pts.map(q => q.x + ' ' + q.y).join('L') + 'Z' }));
   if (bonePrev) overlayG.appendChild(S('line', { class: 'rline', x1: bonePrev.a.x, y1: bonePrev.a.y, x2: bonePrev.b.x, y2: bonePrev.b.y, 'stroke-width': 3 }));
   if (selPart.size && !playing) {
@@ -1896,7 +2050,7 @@ function drawLattice(id) {
   overlayG.appendChild(S('path', { class: 'selbox', d, 'stroke-dasharray': '4 3' }));
   const picked = latSelFor === id ? latSel : new Set();
   P2.forEach((p, i) => { const r = i % n, c = Math.floor(i / n), inner = r > 0 && r < n - 1 && c > 0 && c < n - 1; overlayG.appendChild(S('circle', { class: 'hdl' + (inner ? ' inner' : '') + (picked.has(i) ? ' picked' : ''), 'data-l': i, cx: p.x, cy: p.y, r: (inner || picked.has(i) ? 6.5 : 5.5) * px, style: 'cursor:move' })); });
-  if (latMarq) { const a = latMarq.a, b = latMarq.b; overlayG.appendChild(S('rect', { class: 'marq', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) })); }
+  if (latMarq && !latMarq.pts) { const a = latMarq.a, b = latMarq.b; overlayG.appendChild(S('rect', { class: 'marq', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) })); }
 }
 function drawHandles(id, node) {
   const e = dispEl(id); if (!e) return;
@@ -1961,8 +2115,20 @@ svg.addEventListener('pointerdown', ev => {
   if (rbSel) { rbSel = null; renderProps(); }
   if (tool === 'bucket') { bucketAt(ev); return; }
   if (tool === 'ink') { inkAt(ev); return; }
+  if (tool === 'transform') {
+    const th = ev.target.closest ? ev.target.closest('[data-tq]') : null, T = sel.size ? tfEnsure() : null;
+    if (th && T) { startTf(th.getAttribute('data-tq'), p, ev); return; }
+    const hid = hitEl(ev);
+    if (T && inQuad(T.q, p.x, p.y) && (!hid || sel.has(hid))) { startTf('move', p, ev); return; }
+    if (hid) {
+      const f = findEl(hid);
+      if (f && !curTL().layers[f.li].locked) { if (ev.shiftKey) { sel.has(hid) ? sel.delete(hid) : sel.add(hid); } else sel = new Set([hid]); selPart.clear(); C().layer = f.li; renderAll(); if (sel.has(hid) && !ev.shiftKey) startTf('move', p, ev); return; }
+    }
+    if (!ev.shiftKey) { sel.clear(); selPart.clear(); }
+    marquee = { a: p, b: p, ca: [ev.clientX, ev.clientY], cb: [ev.clientX, ev.clientY] }; drag = { mode: 'marquee' }; renderAll(); return;
+  }
   if (tool === 'lasso') {
-    if (!ev.shiftKey) sel.clear();
+    if (!ev.shiftKey) { sel.clear(); selPart.clear(); }
     lasso = { pts: [p], cpts: [[ev.clientX, ev.clientY]] }; drag = { mode: 'lasso' }; renderStage(); renderProps(); return;
   }
   if (tool === 'subsel') {
@@ -2005,7 +2171,7 @@ svg.addEventListener('pointerdown', ev => {
     const hid = hitEl(ev);
     if (sel.size === 1 && (!hid || sel.has(hid))) {
       // drag a box to pick several lattice points
-      latMarq = { a: p, b: p, ca: [ev.clientX, ev.clientY], cb: [ev.clientX, ev.clientY], hid, shift: ev.shiftKey };
+      latMarq = { pts: [p], cpts: [[ev.clientX, ev.clientY]], hid, shift: ev.shiftKey };
       drag = { mode: 'latmarq' }; return;
     }
     if (hid) {
@@ -2099,6 +2265,7 @@ svg.addEventListener('pointermove', ev => {
     if (!liveRAF) liveRAF = requestAnimationFrame(() => { liveRAF = 0; drawLive(); });
     return;
   }
+  if (drag.mode === 'tf') { tfMove(ev); return; }
   if (drag.mode === 'lasso') { lasso.pts.push(toLocal(editG, ev.clientX, ev.clientY)); lasso.cpts.push([ev.clientX, ev.clientY]); drawOverlay(); return; }
   if (drag.mode === 'wpaint') { wPaintAt(toLocal(editG, ev.clientX, ev.clientY)); if (wRing) { const q = toLocal(editG, ev.clientX, ev.clientY); wRing.setAttribute('cx', q.x); wRing.setAttribute('cy', q.y); } return; }
   if (drag.mode === 'vbrush') {
@@ -2133,7 +2300,7 @@ svg.addEventListener('pointermove', ev => {
     for (const [k, o] of drag.orig) drag.el.lattice.pts[k] = [r2(o[0] + dx), r2(o[1] + dy)];
     drag.changed = true; renderStage(); return;
   }
-  if (drag.mode === 'latmarq') { latMarq.b = toLocal(editG, ev.clientX, ev.clientY); latMarq.cb = [ev.clientX, ev.clientY]; drawOverlay(); return; }
+  if (drag.mode === 'latmarq') { latMarq.pts.push(toLocal(editG, ev.clientX, ev.clientY)); latMarq.cpts.push([ev.clientX, ev.clientY]); drawOverlay(); return; }
   const p = toLocal(editG, ev.clientX, ev.clientY);
   if (drag.mode === 'xform') { doTransform(p, ev.shiftKey); return; }
   if (drag.mode === 'move') {
@@ -2197,9 +2364,11 @@ function endDrag(ev) {
       const tl = curTL();
       contentG.querySelectorAll('[data-id]').forEach(n => {
         const li = +n.closest('[data-layer]').getAttribute('data-layer'); if (tl.layers[li].locked) return;
-        const b = n.getBoundingClientRect();
-        if (inside((b.left + b.right) / 2, (b.top + b.bottom) / 2)) { sel.add(n.getAttribute('data-id')); C().layer = li; }
+        const b = n.getBoundingClientRect(); let hits = 0;
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (inside(b.left + b.width * (i + .5) / 3, b.top + b.height * (j + .5) / 3)) hits++;
+        if (hits >= 5 || inside((b.left + b.right) / 2, (b.top + b.bottom) / 2)) { sel.add(n.getAttribute('data-id')); C().layer = li; }
       });
+      if (sel.size) toast(`${sel.size} object${sel.size > 1 ? 's' : ''} selected. Press Q to transform, or W to warp with a 16-point grid.`);
     }
     renderAll(); return;
   }
@@ -2219,14 +2388,16 @@ function endDrag(ev) {
   if (d.mode === 'lat') { if (d.changed) commit(); else renderAll(); return; }
   if (d.mode === 'latmarq') {
     const m = latMarq; latMarq = null;
-    const [ax, ay] = m.ca, [bx, by] = m.cb;
-    if (Math.abs(ax - bx) < 4 && Math.abs(ay - by) < 4) { if (!m.hid) { sel.clear(); latSel = new Set(); } renderAll(); return; }
-    const x1 = Math.min(ax, bx), x2 = Math.max(ax, bx), y1 = Math.min(ay, by), y2 = Math.max(ay, by);
+    const poly = m.cpts, xs = poly.map(c => c[0]), ys = poly.map(c => c[1]);
+    if (Math.max(...xs) - Math.min(...xs) < 4 && Math.max(...ys) - Math.min(...ys) < 4) { if (!m.hid && !m.shift) { sel.clear(); latSel = new Set(); } renderAll(); return; }
+    const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
     const id = [...sel][0]; if (latSelFor !== id || !m.shift) { latSel = new Set(); latSelFor = id; }
-    overlayG.querySelectorAll('[data-l]').forEach(n => { const r = n.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2; if (cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2) latSel.add(+n.getAttribute('data-l')); });
+    overlayG.querySelectorAll('[data-l]').forEach(n => { const r = n.getBoundingClientRect(); if (inside((r.left + r.right) / 2, (r.top + r.bottom) / 2)) latSel.add(+n.getAttribute('data-l')); });
+    if (latSel.size) toast(`${latSel.size} point${latSel.size > 1 ? 's' : ''} selected. Drag one of them or use the arrow keys to move them together.`);
     renderAll(); return;
   }
   if (d.mode === 'xform') { if (d.changed) commit(); else renderAll(); return; }
+  if (d.mode === 'tf') { if (d.changed) { if (tfx) { tfx.keep = true; tfx.sig = tfSig(); } commit(); } else renderAll(); return; }
   if (d.mode === 'move') { if (d.moved) commit(); else renderAll(); }
   else if (d.mode === 'marquee') {
     const [ax, ay] = marquee.ca, [bx, by] = marquee.cb;
@@ -3477,7 +3648,7 @@ function renderProps() {
       <p class="hint">Sets what this keyframe shows from the symbol. Picking a frame while Looping is set to Loop switches it to Single frame.</p>
       ${sym ? layerPaletteHTML(e, sym) : ''}
       <div class="btns"><button data-act="editin">Edit in place</button><button data-act="convert">Convert to symbol</button><button data-act="dup">Duplicate</button><button data-act="del">Delete</button></div>`;
-    props.innerHTML = clipSection() + rigSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
+    props.innerHTML = clipSection() + rigSection() + tfSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
     const pk = $('#picker');
     for (let f = 0; f < Math.min(n, 200); f++) {
       const b = document.createElement('button'); b.className = 'pk' + (f === (e.first | 0) ? ' on' : '');
@@ -3525,7 +3696,7 @@ function renderProps() {
     h = `<h2>${items.length} items selected</h2>
       <div class="btns"><button data-act="convert">Convert to symbol</button><button data-act="dup">Duplicate</button><button data-act="del">Delete</button></div>`;
   }
-  props.innerHTML = clipSection() + rigSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
+  props.innerHTML = clipSection() + rigSection() + tfSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
 }
 function applyProp(e, k, v) {
   switch (k) {
@@ -3621,6 +3792,9 @@ props.addEventListener('click', ev => {
   if (act === 'sndimp') { $('#audioIn').click(); return; }
   if (act === 'sndfit') { fitTimelineToSound(); return; }
   if (act === 'delpart') { deleteSel(); return; }
+  if (act.startsWith('tfm-')) { tfMode = act.slice(4); renderProps(); toast({ free: 'Corners scale, edges skew, outside the corners rotates', distort: 'Distort: drag any corner on its own, or a side handle to move the whole side', persp: 'Perspective: drag a corner and the corner opposite it on the same side moves the other way' }[tfMode]); return; }
+  if (act === 'tfflipx' || act === 'tfflipy') { const fx = act === 'tfflipx'; tfProgram((q, pv) => q.map(c => fx ? [2 * pv[0] - c[0], c[1]] : [c[0], 2 * pv[1] - c[1]])); return; }
+  if (act === 'tfreset') { tfx = null; renderAll(); return; }
   if (act === 'wholepart') { selPart.clear(); renderAll(); return; }
   if (act === 'fpopen') { openFP(); return; }
   if (act === 'wpaint') { enterWPaint(); return; }
@@ -3712,6 +3886,7 @@ const IC = {
   select: `<svg viewBox="0 0 24 24"><path d="M6.5 2.8v16.4l4-3.9 2.7 6 2.6-1.2-2.7-5.9h5.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
   subsel: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icSsN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cb8ff"/><stop offset="1" stop-color="#0a6cff"/></linearGradient></defs><path d="M5 2.8v16.4l4-3.9 2.7 6 2.6-1.2-2.7-5.9H17z" fill="#fff" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/><rect x="15.2" y="2.6" width="6" height="6" rx="1.2" fill="url(#icSsN)" stroke="#fff" stroke-width="1.2"/></svg>`,
   lasso: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icLsR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#d98a12"/></linearGradient></defs><ellipse cx="12.5" cy="9" rx="8.3" ry="5.6" fill="rgba(255,214,102,.14)" stroke="url(#icLsR)" stroke-width="2.4"/><path d="M7.4 13.2c-1.6 1.6-1 3.4.3 4.2 1.4.9 1.1 2.6-.6 3.6" fill="none" stroke="url(#icLsR)" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.3" cy="13.4" r="1.7" fill="#b86e0a"/></svg>`,
+  transform: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icTfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a0e3ff"/><stop offset="1" stop-color="#3b8ef5"/></linearGradient></defs><path d="M6.5 6 L19 4.5 L17.5 18.5 L4.5 17z" fill="url(#icTfB)" fill-opacity=".35" stroke="url(#icTfB)" stroke-width="1.6" stroke-linejoin="round"/><g fill="#fff" stroke="#2b7bf2" stroke-width="1.1"><rect x="4.6" y="4.1" width="3.8" height="3.8" rx=".6"/><rect x="17.1" y="2.6" width="3.8" height="3.8" rx=".6"/><rect x="15.6" y="16.6" width="3.8" height="3.8" rx=".6"/><rect x="2.6" y="15.1" width="3.8" height="3.8" rx=".6"/></g><circle cx="12" cy="11.5" r="1.8" fill="#fff" stroke="#ff9f0a" stroke-width="1.4"/></svg>`,
   lattice: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icLtB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7bf2"/></linearGradient></defs><path d="M3.5 4.5c5.5 2.2 11.5 2.2 17 0M3.5 12c5.5 3.6 11.5 3.6 17 0M3.5 19.5c5.5 1.2 11.5 1.2 17 0M3.5 4.5v15M12 6.2c-.8 4 .6 8.6 0 13.9M20.5 4.5v15" fill="none" stroke="url(#icLtB)" stroke-width="1.7" stroke-linecap="round"/><g fill="#ff9f0a" stroke="#fff" stroke-width="1"><circle cx="3.5" cy="4.5" r="2"/><circle cx="20.5" cy="4.5" r="2"/><circle cx="3.5" cy="19.5" r="2"/><circle cx="20.5" cy="19.5" r="2"/><circle cx="12" cy="14.6" r="2.2" fill="#ff453a"/></g></svg>`,
   pencil: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icPcB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ffcc00"/><stop offset="1" stop-color="#d9a300"/></linearGradient></defs><g transform="rotate(45 12 12)"><rect x="9.6" y="1.6" width="4.8" height="3" rx="1" fill="#ff8fa3" stroke="#b84a5e" stroke-width=".6"/><rect x="9.6" y="4.4" width="4.8" height="1.6" fill="#c9ced4" stroke="#7d8792" stroke-width=".5"/><rect x="9.6" y="6" width="4.8" height="11" fill="url(#icPcB)" stroke="#9c7a00" stroke-width=".6"/><path d="M9.6 17h4.8L12 22.4z" fill="#f3d6a8" stroke="#a3824f" stroke-width=".6" stroke-linejoin="round"/><path d="M11.1 20.4h1.8L12 22.4z" fill="#2c2c2e"/></g></svg>`,
   brush: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icBrW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3a066"/><stop offset=".5" stop-color="#c47b3c"/><stop offset="1" stop-color="#8f5022"/></linearGradient><linearGradient id="icBrM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#b9c0c8"/><stop offset="1" stop-color="#7d8792"/></linearGradient><linearGradient id="icBrP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8dff"/><stop offset="1" stop-color="#0b4fc4"/></linearGradient></defs><g transform="rotate(40 12 12)"><rect x="10.4" y="11.2" width="3.2" height="11.6" rx="1.6" fill="url(#icBrW)" stroke="#5c3415" stroke-width=".6"/><rect x="9.9" y="8" width="4.2" height="4" rx=".6" fill="url(#icBrM)" stroke="#5f6770" stroke-width=".6"/><path d="M9.9 8.2C9.9 5 11 2.4 12 1c1 1.4 2.1 4 2.1 7.2z" fill="url(#icBrP)" stroke="#0a3a8c" stroke-width=".6"/><path d="M11.2 7.6c0-2 .4-3.6.8-4.6" stroke="#9cc6ff" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
@@ -3743,7 +3918,7 @@ const IC = {
   zoomout: `<svg viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.4" fill="rgba(100,170,255,.18)" stroke="#d0d4da" stroke-width="1.8"/><path d="M15.2 15.2l5.2 5.2" stroke="#d0d4da" stroke-width="2.6" stroke-linecap="round"/><path d="M7.6 10.4h5.6" stroke="#64aaff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   fit: `<svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="10" rx="1.4" fill="#f2f2f7"/><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4" fill="none" stroke="#64aaff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
-const KEYS = { select: 'V', subsel: 'A', lasso: 'L', lattice: 'W', pencil: 'Y', brush: 'B', paint: 'P', eraser: 'E', rect: 'R', oval: 'O', bucket: 'K', ink: 'S', bone: 'X' };
+const KEYS = { select: 'V', subsel: 'A', lasso: 'L', transform: 'Q', lattice: 'W', pencil: 'Y', brush: 'B', paint: 'P', eraser: 'E', rect: 'R', oval: 'O', bucket: 'K', ink: 'S', bone: 'X' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => { const t = b.dataset.tool; if (IC[t]) b.innerHTML = IC[t] + `<kbd>${KEYS[t] || ''}</kbd>`; });
 function iconBtn(id, ic, label) { const b = document.getElementById(id); if (b) b.innerHTML = `<span class="bi">${IC[ic]}</span>${label ? `<span>${label}</span>` : ''}`; }
 [['bPrev', 'prev', ''], ['bNext', 'next', ''], ['bOnion', 'onion', 'Onion skin'], ['bF5', 'addframe', 'Frame'], ['bSF5', 'delframe', 'Frame'], ['bF6', 'key', 'Keyframe'], ['bF7', 'blankkey', 'Blank key'], ['bSF6', 'clearkey', 'Clear key'], ['bTween', 'tween', 'Tween'], ['bUpL', 'up', ''], ['bDnL', 'down', ''], ['bUndo', 'undo', 'Undo'], ['bRedo', 'redo', 'Redo'], ['bQuickSave', 'save', 'Save'], ['bExport', 'export', 'Export'], ['zOut', 'zoomout', ''], ['zIn', 'zoomin', ''], ['zFit', 'fit', 'Fit']].forEach(a => iconBtn(...a));
@@ -3751,7 +3926,7 @@ function setPlayBtn(on) { iconBtn('bPlay', on ? 'stop' : 'play', on ? 'Stop' : '
 setPlayBtn(false);
 
 /* ---------- tools ---------- */
-function setTool(t) { tool = t; if (t !== 'select' && t !== 'bone') { rbSel = null; if (wpaint) { wpaint = null; wHeatCache = null; } } $('#bucketOpts').hidden = t !== 'bucket'; $('#brushOpts').hidden = !['brush', 'pencil', 'rect', 'oval', 'paint'].includes(t); $('#tBrushShape').hidden = $('#shapeLbl').hidden = t !== 'pencil'; $('#latOpts').hidden = t !== 'lattice'; $('#eraseOpts').hidden = t !== 'eraser'; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); if (!['select', 'brush', 'pencil', 'rect', 'oval', 'lattice', 'subsel', 'lasso', 'paint'].includes(t)) { sel.clear(); renderProps(); } else renderProps(); if (t === 'subsel' && sel.size > 1) { sel.clear(); renderProps(); } if (t === 'lattice') { const it = selItems(); if (it.length !== 1 || it[0].el.type !== 'instance') { sel.clear(); renderProps(); } } renderStage(); }
+function setTool(t) { tool = t; if (t !== 'select' && t !== 'bone') { rbSel = null; if (wpaint) { wpaint = null; wHeatCache = null; } } $('#bucketOpts').hidden = t !== 'bucket'; $('#brushOpts').hidden = !['brush', 'pencil', 'rect', 'oval', 'paint'].includes(t); $('#tBrushShape').hidden = $('#shapeLbl').hidden = t !== 'pencil'; $('#latOpts').hidden = t !== 'lattice'; $('#eraseOpts').hidden = t !== 'eraser'; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); if (!['select', 'brush', 'pencil', 'rect', 'oval', 'lattice', 'subsel', 'lasso', 'paint', 'transform'].includes(t)) { sel.clear(); renderProps(); } else renderProps(); if (t === 'subsel' && sel.size > 1) { sel.clear(); renderProps(); } if (t === 'lattice') { const it = selItems(); if (it.length && !(it.length === 1 && it[0].el.type === 'instance') && !it.some(x => curTL().layers[x.li].locked)) { convertToSymbol('Warp ' + (Object.keys(P.symbols).length + 1)).then(() => { const id = [...sel][0]; latSel = new Set(); latSelFor = id; renderAll(); toast('Wrapped the selection in a symbol so the warp grid can bend it. Drag the points, Shift-click to pick several, or drag around points to lasso them.'); }); } else if (it.length !== 1) { sel.clear(); renderProps(); } } renderStage(); }
 document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 function applyToolStyle(k, v) {
   const items = selItems().filter(it => it.el.type !== 'instance'); if (!items.length) return false;
@@ -4282,7 +4457,7 @@ function generalMenu() {
     { label: 'Load the example', run: () => $('#bSample').click() }];
 }
 function toolsSub() {
-  return [['select', 'Selection', 'V'], ['subsel', 'Subselection', 'A'], ['lasso', 'Lasso', 'L'], ['lattice', 'Lattice', 'W'], ['pencil', 'Pencil', 'Y'], ['brush', 'Brush', 'B'], ['paint', 'Textured brush', 'P'], ['eraser', 'Eraser', 'E'], ['rect', 'Rectangle', 'R'], ['oval', 'Oval', 'O'], ['bucket', 'Paint bucket', 'K'], ['ink', 'Ink bottle', 'S'], ['bone', 'Bone', 'X']]
+  return [['select', 'Selection', 'V'], ['subsel', 'Subselection', 'A'], ['lasso', 'Lasso', 'L'], ['transform', 'Transform', 'Q'], ['lattice', 'Warp', 'W'], ['pencil', 'Pencil', 'Y'], ['brush', 'Brush', 'B'], ['paint', 'Textured brush', 'P'], ['eraser', 'Eraser', 'E'], ['rect', 'Rectangle', 'R'], ['oval', 'Oval', 'O'], ['bucket', 'Paint bucket', 'K'], ['ink', 'Ink bottle', 'S'], ['bone', 'Bone', 'X']]
     .map(([t, l, k]) => ({ label: l, key: k, checked: tool === t, run: () => setTool(t) }));
 }
 function stageEmptyMenu(p) {
@@ -4565,8 +4740,15 @@ const MENUS = {
 const menubar = $('#menubar');
 
 /* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
-const APP_VERSION = '0.9.0', APP_BUILD = '2026-11-25';
+const APP_VERSION = '0.10.0', APP_BUILD = '2026-12-13';
 const CHANGES = [
+  { v: '0.10.0', d: '2026-12-13', items: [
+    'Transform tool (Q): scale, rotate and skew anything you select, including several objects and symbols at once. Ctrl or Cmd on a corner distorts it; add Shift for perspective. The pivot can be dragged.',
+    'The Lattice is now called Warp (W). Switching to it with art selected wraps that art so the 16-point grid can bend it straight away.',
+    'Drag around warp points to lasso them, or Shift-click to pick several, then move only those.',
+    'The Lasso picks objects that are mostly inside it, and tells you how to transform or warp them next.',
+    'Pictures can be distorted and warped too.'
+  ] },
   { v: '0.9.0', d: '2026-11-25', items: [
     'Version number in the top bar, with this What\'s new list.',
     'One click selects just the fill or just the stroke of a shape; a double-click selects both. Delete removes only the part you picked.',
@@ -5678,6 +5860,7 @@ document.addEventListener('keydown', ev => {
     case 'k': case 'K': setTool('bucket'); break;
     case 'l': case 'L': setTool('lasso'); break;
     case 'w': case 'W': setTool('lattice'); break;
+    case 'q': case 'Q': setTool('transform'); break;
     case 'a': case 'A': setTool('subsel'); break;
     case 's': case 'S': setTool('ink'); break;
     case 'x': case 'X': setTool('bone'); break;
