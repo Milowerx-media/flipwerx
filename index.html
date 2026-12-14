@@ -38,7 +38,9 @@ label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12
 #app{display:grid;height:100%;grid-template-columns:90px minmax(0,1fr) 300px;grid-template-rows:44px minmax(0,1fr) 230px;
   grid-template-areas:"top top top" "tools stage side" "tl tl side"}
 #top{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
-#top .brand{font-weight:700;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(90deg,#ff9f0a,#ff453a 55%,#64aaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#top .ver{margin-left:6px;height:20px;padding:0 7px;font:600 10.5px var(--mono);color:var(--muted);background:#24282d;border:1px solid var(--line);border-radius:10px;cursor:pointer;align-self:center}
+.ver:hover{color:var(--text);border-color:#6b737d}
+.brand{font-weight:700;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(90deg,#ff9f0a,#ff453a 55%,#64aaff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #menubar{display:flex;gap:0;margin-left:4px}
 #menubar button{background:none;border:none;padding:5px 9px;border-radius:4px;color:var(--text)}
 #menubar button:hover,#menubar button.open{background:#3a3f46}
@@ -106,6 +108,13 @@ label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12
 .overlay .rline{stroke:var(--sel);vector-effect:non-scaling-stroke}
 .overlay .wring{fill:none;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:4 3;filter:drop-shadow(0 0 1px #000)}
 #stage.wpainting{cursor:crosshair}
+.overlay .tfbox{fill:none;stroke:#0a84ff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.overlay .tfskew{stroke:transparent;cursor:ew-resize;pointer-events:stroke}
+.overlay .tfrot{fill:transparent;cursor:alias;pointer-events:all}
+.overlay .tfh,.overlay .tfpv{pointer-events:all}
+.overlay .tfh{fill:#fff;stroke:#0a84ff;stroke-width:1.3;vector-effect:non-scaling-stroke;cursor:nwse-resize}
+.overlay .tfh.e{cursor:move}
+.overlay .tfpv{fill:#fff;stroke:#ff9f0a;stroke-width:2;vector-effect:non-scaling-stroke;cursor:move}
 .overlay .rbone{fill:rgba(90,200,250,.3);stroke:#5ac8fa;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:grab}
 .overlay .rbone.on{fill:rgba(255,159,10,.45);stroke:#ff9f0a}
 .overlay .rbone.dim{opacity:.4}
@@ -232,6 +241,33 @@ details td:first-child{font-family:var(--mono);color:var(--accent);white-space:n
 .clip.csel{box-shadow:inset 0 0 0 2px var(--accent);z-index:2}
 .clip.ccopy{outline:1px dashed #fff}
 .clip.missing{background:repeating-linear-gradient(45deg,#2a2a2a 0 6px,#353535 6px 12px)}
+.fwin{position:fixed;z-index:40;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);overflow:hidden;resize:both;min-width:280px;min-height:200px}
+.fwbar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:linear-gradient(#3a3f46,#2c3036);border-bottom:1px solid var(--line);cursor:move;user-select:none;flex:none}
+.fwbar b{font-size:12.5px;white-space:nowrap}
+.fwbar .hint{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fwbar button{height:24px;padding:0 8px;font-size:12px}
+.pwin iframe{flex:1;border:0;width:100%;background:#323232;display:block}
+#fpwin{right:300px;bottom:230px;width:580px;height:500px}
+.fpbody{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px;gap:10px}
+.fptop{display:flex;gap:12px;flex:none}
+.fpprev{width:172px;height:172px;flex:none;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;position:relative}
+.fpprev svg{width:100%;height:100%}
+.fpprev .cap{position:absolute;left:6px;bottom:5px;font:11px var(--mono);color:#222;background:rgba(255,255,255,.85);padding:1px 5px;border-radius:3px}
+.fpprev .empty{color:var(--muted);font-size:12px;padding:10px;text-align:center}
+.fpctl{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fpctl label{margin:0}
+.fpnav{display:flex;align-items:center;gap:8px}
+.fpnav span{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.fprow{display:flex;gap:10px}
+.fprow label{flex:1;min-width:0}
+.fpgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--fps,76px),1fr));gap:6px;align-content:start;padding:2px}
+.fpgrid .empty{grid-column:1/-1;color:var(--muted);font-size:12.5px;padding:8px}
+.fpk{display:flex;flex-direction:column;padding:3px;border-radius:7px;border:1px solid var(--line);background:#24282d;cursor:pointer;min-width:0}
+.fpk svg{width:100%;aspect-ratio:1;border-radius:4px;display:block}
+.fpk span{font:10.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;text-align:center}
+.fpk:hover{border-color:#7d8792}
+.fpk.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.fpk.on span{color:var(--text)}
 #splitwin{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:48}
 #splitwin .sw{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1200px,94vw);max-height:90vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden}
 #swbar{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;background:linear-gradient(#3a3f46,#2c3036);border-bottom:1px solid var(--line);cursor:move;user-select:none}
@@ -310,7 +346,7 @@ details td:first-child{font-family:var(--mono);color:var(--accent);white-space:n
 <body>
 <div id="app">
   <header id="top">
-    <span class="brand">Loopwerx</span>
+    <span class="brand">Loopwerx</span><button type="button" class="ver" id="verBtn" title="Loopwerx version. Click to see what's new."></button>
     <nav id="menubar" role="menubar" aria-label="Main menu">
       <button role="menuitem" data-menu="file">File</button><button role="menuitem" data-menu="edit">Edit</button><button role="menuitem" data-menu="view">View</button><button role="menuitem" data-menu="insert">Insert</button><button role="menuitem" data-menu="modify">Modify</button><button role="menuitem" data-menu="control">Control</button><button role="menuitem" data-menu="commands">Commands</button><button role="menuitem" data-menu="help">Help</button>
     </nav>
@@ -332,7 +368,8 @@ details td:first-child{font-family:var(--mono);color:var(--accent);white-space:n
     <button class="tool" data-tool="select" title="Selection (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg><kbd>V</kbd></button>
     <button class="tool" data-tool="subsel" title="Subselection (A): drag individual points"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor"/></svg><kbd>A</kbd></button>
     <button class="tool" data-tool="lasso" title="Lasso (L): draw around objects to select them"><svg viewBox="0 0 24 24"><path d="M12 5c5 0 8 2 8 5s-4 5-8 5c-3 0-6-1-7-3"/><path d="M5 12c-1-3 2-7 7-7"/><path d="M7 14c-1 2 0 5-2 6"/></svg><kbd>L</kbd></button>
-    <button class="tool" data-tool="lattice" title="Lattice (W): bend a symbol with a grid of points"><svg viewBox="0 0 24 24"><path d="M4 5c5 2 11 2 16 0M4 12c5 1.5 11 1.5 16 0M4 19c5-2 11-2 16 0M4 5v14M12 5.6v13M20 5v14"/></svg><kbd>W</kbd></button>
+    <button class="tool" data-tool="transform" title="Transform (Q): scale, rotate, skew, distort and perspective"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg><kbd>Q</kbd></button>
+    <button class="tool" data-tool="lattice" title="Warp (W): bend with a 16-point grid"><svg viewBox="0 0 24 24"><path d="M4 5c5 2 11 2 16 0M4 12c5 1.5 11 1.5 16 0M4 19c5-2 11-2 16 0M4 5v14M12 5.6v13M20 5v14"/></svg><kbd>W</kbd></button>
     <button class="tool" data-tool="pencil" title="Pencil (Y): an even line in the stroke colour, with ink, smooth and straighten"><svg viewBox="0 0 24 24"><path d="M4 20l2-6L16 4l4 4-10 10z"/></svg><kbd>Y</kbd></button>
     <button class="tool" data-tool="brush" title="Brush (B): solid strokes in the fill colour that thicken with pen pressure"><svg viewBox="0 0 24 24"><path d="M4 19c3 0 4-2 4-4s2-3 3-3 3 1 3 3-1 4-4 4H4z"/><path d="M12 12l8-8"/></svg><kbd>B</kbd></button>
     <button class="tool" data-tool="paint" title="Textured brush (P): soft, airbrushed and textured paint, like the Milo Soft Brushes"><svg viewBox="0 0 24 24"><circle cx="9" cy="15" r="5" opacity=".35" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="2.4" fill="currentColor" stroke="none"/><path d="M13 11l7-7"/><circle cx="17.5" cy="15.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="19" r=".7" fill="currentColor" stroke="none"/><circle cx="19" cy="19.5" r=".6" fill="currentColor" stroke="none"/></svg><kbd>P</kbd></button>
@@ -472,6 +509,22 @@ details td:first-child{font-family:var(--mono);color:var(--accent);white-space:n
     <div class="row2"><button type="button" id="outcopy">Copy</button><button type="button" id="outclose">Close</button></div>
   </div>
 </div>
+<div id="fpwin" class="fwin" hidden role="dialog" aria-labelledby="fptitle">
+  <div class="fwbar" id="fpbar"><b id="fptitle">Frame Picker</b><span class="hint" id="fpsub"></span><button type="button" data-fp="close" aria-label="Close Frame Picker" title="Close (F)">✕</button></div>
+  <div class="fpbody">
+    <div class="fptop">
+      <div class="fpprev" id="fpprev" aria-live="polite"></div>
+      <div class="fpctl">
+        <div class="fpnav"><button type="button" data-fp="pk" title="Go to the previous keyframe on this layer">◀ Key</button><span id="fpat"></span><button type="button" data-fp="nk" title="Go to the next keyframe on this layer">Key ▶</button></div>
+        <label for="fpslide">Showing <b id="fpcur"></b><input type="range" id="fpslide" min="1" max="1" value="1"></label>
+        <div class="fprow"><label for="fpfilter">Show<select id="fpfilter"><option value="all">Every frame</option><option value="keys">Keyframes inside the symbol</option><option value="labels">Labelled frames</option></select></label><label for="fpsize">Size<input type="range" id="fpsize" min="40" max="180" value="76"></label></div>
+        <label class="chk" for="fpauto"><input type="checkbox" id="fpauto" checked>Make a keyframe when I pick</label>
+        <div class="btns" style="margin-top:0"><button type="button" data-fp="open" title="Open the symbol at the frame that's showing">Open symbol at this frame</button></div>
+      </div>
+    </div>
+    <div class="fpgrid" id="fpgrid"></div>
+  </div>
+</div>
 <div id="splitwin" hidden>
   <div class="sw" role="dialog" aria-labelledby="swtitle">
     <div id="swbar"><b id="swtitle">Split audio</b><span class="hint" id="swinfo"></span><button type="button" data-sw="close" aria-label="Close" title="Close (Esc)">✕</button></div>
@@ -515,7 +568,9 @@ details td:first-child{font-family:var(--mono);color:var(--accent);white-space:n
 'use strict';
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const LW = 170, CW = 16, RH = 26;
+const LW = 170, RH = 26; let CW = 16;
+const TL_ZOOMS = [4, 6, 8, 10, 12, 16, 20, 26, 34, 44];
+let focusZone = 'stage';
 const STORE = 'symbol-timeline-project-v1';
 function S(tag, attrs) { const e = document.createElementNS(NS, tag); if (attrs) for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); return e; }
 let uidN = 0;
@@ -633,7 +688,9 @@ function renderProjName() {
   el.innerHTML = `<b>${esc(proj.name)}</b>${st}`;
 }
 function resetHistory() { hist = [JSON.stringify(P)]; hi = 0; }
+let docVer = 0;
 function commit() {
+  docVer++;
   hist = hist.slice(0, hi + 1); hist.push(JSON.stringify(P));
   if (hist.length > 200) hist.shift();
   hi = hist.length - 1; persist(); markDirty(); renderAll();
@@ -668,6 +725,36 @@ function innerFrame(inst, off) {
   return (ff + off) % n;
 }
 function strokeOf(e) { return (e.sw > 0 && e.stroke) ? e.stroke : 'none'; }
+/* Flash-style part selection: one click picks the fill or the stroke under the pointer, a double-click picks both */
+let selPart = new Map(), selWhole = new Set(), partClick = true;
+try { partClick = localStorage.getItem('loopwerx-partclick') !== '0'; } catch (e) {}
+const twoPart = e => !!e && ['rect', 'ellipse', 'path'].includes(e.type) && !!e.fill && e.sw > 0 && !!e.stroke && e.stroke !== 'none';
+function partAt(e, off, p) {
+  let best = Infinity, sw = 0;
+  for (const pr of primsEl(e, off, 0)) {
+    if (!pr.stroke || pr.stroke === 'none') continue; sw = Math.max(sw, pr.sw || 0);
+    for (const r0 of pr.rings) {
+      const r = densify(r0, pr.closed, 3), n = r.length, segs = pr.closed ? n : n - 1;
+      for (let i = 0; i < segs; i++) { const a = r[i], b = r[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], u = clamp(((p.x - a[0]) * dx + (p.y - a[1]) * dy) / ((dx * dx + dy * dy) || 1), 0, 1); best = Math.min(best, Math.hypot(p.x - a[0] - u * dx, p.y - a[1] - u * dy)); }
+    }
+  }
+  return best <= sw / 2 + 4 / screenScale() ? 'stroke' : 'fill';
+}
+/* before moving, transforming or copying a part, split it off into its own shape (as Flash does) */
+function splitParts() {
+  if (!selPart.size) return;
+  autoKey(selItems().map(it => it.li));
+  const ns = new Set(sel);
+  for (const [id, part] of selPart) {
+    if (!sel.has(id)) continue; const f = findEl(id); if (!f || !twoPart(f.el)) continue;
+    const e = f.el, i = f.key.els.indexOf(e), c = Object.assign(clone(e), { id: uid() });
+    if (part === 'fill') { c.stroke = null; c.sw = 0; e.fill = null; e.grad = null; f.key.els.splice(i, 0, c); }
+    else { c.fill = null; c.grad = null; e.stroke = null; e.sw = 0; f.key.els.splice(i + 1, 0, c); }
+    ns.delete(id); ns.add(c.id);
+  }
+  sel = ns; selPart.clear();
+}
+function togglePartClick() { partClick = !partClick; try { localStorage.setItem('loopwerx-partclick', partClick ? '1' : '0'); } catch (e) {} if (!partClick) selPart.clear(); renderAll(); toast(partClick ? 'One click selects the fill or the stroke; double-click selects both' : 'One click selects the whole shape'); }
 const alphaOf = e => (e.alpha == null ? 1 : e.alpha);
 
 /* tweens: k.tween is true (classic) or 'shape' */
@@ -895,6 +982,7 @@ function primsEl(e, off, depth) {
   else if (e.type === 'fill') p = { rings: e.rings, closed: true, fill: e.fill, stroke: strokeOf(e), sw: e.sw || 0, rule: 'evenodd' };
   else if (e.type === 'image') { const G = IMG_GRID, g = []; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) g.push([i / G * e.w, j / G * e.h]); p = { img: e.img, rings: [g], sw: 1 }; }
   else if (e.type === 'dabs') { const c = [], rs = [], ps = []; for (let i = 0; i < e.pts.length; i += 4) { c.push([e.pts[i], e.pts[i + 1]]); rs.push(e.pts[i + 2]); ps.push(e.pts[i + 3]); } p = { dabs: true, rings: [c], rs, ps, sw: 1, color: e.color, b: e.b, erase: e.erase }; }
+  if (p && e.type === 'image' && e.lattice) p = warpPrims([p], e.lattice)[0];
   if (p) p.grad = e.grad || null;
   return p ? [mp(p)] : [];
 }
@@ -1269,6 +1357,147 @@ function latticePrims(e, off, depth) {
   const sym = P.symbols[e.sym]; if (!sym || depth >= 24) return [];
   return warpPrims(primsOf(sym.tl, innerFrame(e, off), depth + 1, e.lov), e.lattice);
 }
+/* ---------- Transform tool (Q): scale, rotate, skew, distort and perspective on any selection ----------
+   The box is a quad; dragging it maps the old quad to the new one (a homography) and every selected object follows.
+   Plain scaling and turning only change an object's position, scale and angle. Skew, distort and perspective
+   reshape drawings point by point, and bend symbols and pictures with their 16-point warp grid. */
+let tfx = null, tfMode = 'free';
+const mulM = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+function homog(src, dst) {
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+    const d = A[c][c] || 1e-12;
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const k = A[r][c] / d; if (!k) continue; for (let j = c; j < 8; j++) A[r][j] -= k * A[c][j]; B[r] -= k * B[c]; }
+  }
+  return B.map((b, i) => b / (A[i][i] || 1e-12));
+}
+const hApply = (h, x, y) => { const w = h[6] * x + h[7] * y + 1 || 1e-9; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+const quadArea = q => { let a = 0; for (let i = 0; i < 4; i++) { const p = q[i], n = q[(i + 1) % 4]; a += p[0] * n[1] - n[0] * p[1]; } return a / 2; };
+function inQuad(q, x, y) { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+const tfVer = () => docVer + ':' + hi;
+function tfSig() { return (C().sym || '') + '|' + C().frame + '|' + [...sel].sort().join(','); }
+function tfBox() {
+  const items = selItems(); if (!items.length) return null; const rings = [];
+  for (const it of items) { const e = dispEl(it.el.id) || it.el; for (const p of primsEl(e, C().frame - it.key.f, 0)) { if (p.dabs) { const r = p.rings[0]; p.rs.forEach((rad, i) => { const q = r[i]; rings.push([[q[0] - rad, q[1] - rad], [q[0] + rad, q[1] + rad]]); }); } else for (const r of p.rings) rings.push(r); } }
+  if (!rings.length) return null;
+  let [x, y, w, h] = ptsBox(rings); if (w < 1) { x -= 0.5; w = 1; } if (h < 1) { y -= 0.5; h = 1; }
+  return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+}
+function tfEnsure() {
+  const sig = tfSig();
+  if (tfx && tfx.sig === sig && tfx.keep && tfx.ver !== tfVer()) { tfx.ver = tfVer(); tfx.keep = false; }
+  if (!tfx || tfx.sig !== sig || tfx.ver !== tfVer()) { const q = tfBox(); tfx = q ? { sig, ver: tfVer(), q, pivot: [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2] } : null; }
+  return tfx;
+}
+function tfElement(e0, H, aff, sc) {
+  const M = elMatrix(e0);
+  if (aff) {
+    const N = mulM([H[0], H[3], H[1], H[4], H[2], H[5]], M), sx = Math.hypot(N[0], N[1]), sy0 = Math.hypot(N[2], N[3]), det = N[0] * N[3] - N[1] * N[2], dot = N[0] * N[2] + N[1] * N[3];
+    if (Math.abs(dot) <= 1e-4 * (sx * sy0 || 1)) return Object.assign(clone(e0), { x: r2(N[4]), y: r2(N[5]), sx: +sx.toFixed(5), sy: +(det < 0 ? -sy0 : sy0).toFixed(5), rot: +(Math.atan2(N[1], N[0]) * 180 / Math.PI).toFixed(3) });
+  }
+  const map = (x, y) => { const w = mapM(M, x, y); return hApply(H, w[0], w[1]); }, mapR = r => r.map(q => { const v = map(q[0], q[1]); return [r2(v[0]), r2(v[1])]; });
+  if (e0.type === 'instance' || e0.type === 'image') {
+    const box = e0.type === 'image' ? [0, 0, e0.w, e0.h] : symRawBox(e0.sym);
+    const L0 = e0.lattice || (box ? defaultLattice(box, 4) : null); if (!L0) return clone(e0);
+    const Mi = invM(M);
+    return Object.assign(clone(e0), { lattice: { n: L0.n, box: L0.box.slice(), mode: L0.mode || 'mesh', pts: L0.pts.map(p => { const w = map(p[0], p[1]), q = mapM(Mi, w[0], w[1]); return [r2(q[0]), r2(q[1])]; }) } });
+  }
+  const s0 = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])) * sc, o = Object.assign(clone(e0), { x: 0, y: 0, sx: 1, sy: 1, rot: 0 });
+  if (o.sw) o.sw = +(o.sw * s0).toFixed(3);
+  if (e0.clip && e0.clip.length) o.clip = e0.clip.map(mapR);
+  if (e0.type === 'rect') { delete o.w; delete o.h; return Object.assign(o, { type: 'path', pts: mapR([[0, 0], [e0.w, 0], [e0.w, e0.h], [0, e0.h]]), straight: true, closed: true }); }
+  if (e0.type === 'ellipse') { const r = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; r.push([Math.cos(t) * e0.rx, Math.sin(t) * e0.ry]); } delete o.rx; delete o.ry; return Object.assign(o, { type: 'path', pts: mapR(r), straight: false, closed: true }); }
+  if (e0.type === 'path') { o.pts = mapR(e0.pts); return o; }
+  if (e0.type === 'dabs') { const pts = e0.pts.slice(); for (let i = 0; i < pts.length; i += 4) { const v = map(pts[i], pts[i + 1]); pts[i] = r2(v[0]); pts[i + 1] = r2(v[1]); pts[i + 2] = +(pts[i + 2] * s0).toFixed(2); } o.pts = pts; return o; }
+  if (e0.rings) { o.rings = e0.rings.map(mapR); return o; }
+  if (Array.isArray(e0.pts) && Array.isArray(e0.pts[0])) { o.pts = mapR(e0.pts); return o; }
+  return clone(e0);
+}
+function tfApplyQuad(d, nq) {
+  const H = homog(d.q0, nq), size = Math.max(1, Math.abs(d.q0[2][0] - d.q0[0][0]) + Math.abs(d.q0[2][1] - d.q0[0][1]));
+  const aff = Math.abs(H[6]) * size < 1e-6 && Math.abs(H[7]) * size < 1e-6, sc = Math.sqrt(Math.abs(quadArea(nq) / (quadArea(d.q0) || 1)));
+  for (const [, o] of d.orig) { const i = o.key.els.findIndex(x => x.id === o.id); if (i >= 0) o.key.els[i] = tfElement(o.el0, H, aff, sc); }
+  tfx.q = nq; tfx.pivot = hApply(H, d.pv0[0], d.pv0[1]);
+}
+function startTf(kind, p, ev) {
+  if (!selItems().length) return;
+  if (selItems().some(it => curTL().layers[it.li].locked)) { toast('This layer is locked'); return; }
+  autoKey(selItems().map(it => it.li)); splitParts();
+  const T = tfEnsure(); if (!T) return;
+  const orig = new Map(); for (const it of selItems()) orig.set(it.el.id, { id: it.el.id, key: it.key, el0: clone(it.el) });
+  drag = { mode: 'tf', kind, p0: [p.x, p.y], q0: T.q.map(c => c.slice()), pv0: T.pivot.slice(), orig, changed: false };
+}
+/* run a transform from code, e.g. flip */
+function tfProgram(fn) {
+  const T = tfEnsure(); if (!T) return; startTf('prog', { x: 0, y: 0 }, {}); if (!drag) return;
+  tfApplyQuad(drag, fn(drag.q0.map(c => c.slice()), drag.pv0)); drag = null; if (tfx) { tfx.keep = true; tfx.sig = tfSig(); } commit();
+}
+function tfMove(ev) {
+  const d = drag, q = toLocal(editG, ev.clientX, ev.clientY), P0 = d.q0, k = d.kind, pv0 = d.pv0;
+  const dx = q.x - d.p0[0], dy = q.y - d.p0[1], mode = (ev.ctrlKey || ev.metaKey) ? (ev.shiftKey ? 'persp' : 'distort') : tfMode;
+  let nq = P0.map(c => c.slice());
+  const u = [P0[1][0] - P0[0][0], P0[1][1] - P0[0][1]], v = [P0[3][0] - P0[0][0], P0[3][1] - P0[0][1]], det = u[0] * v[1] - u[1] * v[0] || 1e-9;
+  const toUV = (x, y) => [(x * v[1] - y * v[0]) / det, (u[0] * y - u[1] * x) / det], fromUV = (a, b) => [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+  const scaleAbout = (an, su, sv) => P0.map(c => { const [a, b] = toUV(c[0] - an[0], c[1] - an[1]), w = fromUV(a * su, b * sv); return [an[0] + w[0], an[1] + w[1]]; });
+  if (k === 'pv') { tfx.pivot = [pv0[0] + dx, pv0[1] + dy]; drawOverlay(); return; }
+  if (k === 'move') nq = P0.map(c => [c[0] + dx, c[1] + dy]);
+  else if (k[0] === 'r') {
+    let da = Math.atan2(q.y - pv0[1], q.x - pv0[0]) - Math.atan2(d.p0[1] - pv0[1], d.p0[0] - pv0[0]); if (ev.shiftKey) da = Math.round(da / (Math.PI / 12)) * Math.PI / 12;
+    const c = Math.cos(da), sn = Math.sin(da); nq = P0.map(p => { const x = p[0] - pv0[0], y = p[1] - pv0[1]; return [pv0[0] + c * x - sn * y, pv0[1] + sn * x + c * y]; });
+    $('#fcount').textContent = `Rotate ${Math.round(da * 180 / Math.PI)}°`;
+  } else if (k[0] === 'c') {
+    const i = +k[1];
+    if (mode === 'distort') nq[i] = [P0[i][0] + dx, P0[i][1] + dy];
+    else if (mode === 'persp') {
+      const [a, b] = toUV(dx, dy), ul = Math.hypot(u[0], u[1]) || 1, vl = Math.hypot(v[0], v[1]) || 1;
+      if (Math.abs(a) * ul >= Math.abs(b) * vl) { const w = fromUV(a, 0), j = i ^ 1; nq[i] = [P0[i][0] + w[0], P0[i][1] + w[1]]; nq[j] = [P0[j][0] - w[0], P0[j][1] - w[1]]; }
+      else { const w = fromUV(0, b), j = 3 - i; nq[i] = [P0[i][0] + w[0], P0[i][1] + w[1]]; nq[j] = [P0[j][0] - w[0], P0[j][1] - w[1]]; }
+    } else {
+      const an = ev.altKey ? pv0 : P0[(i + 2) % 4], [a0, b0] = toUV(P0[i][0] - an[0], P0[i][1] - an[1]), [a1, b1] = toUV(q.x - an[0], q.y - an[1]);
+      let su = a0 ? a1 / a0 : 1, sv = b0 ? b1 / b0 : 1;
+      if (ev.shiftKey) { const s0 = (a1 * a0 + b1 * b0) / ((a0 * a0 + b0 * b0) || 1); su = sv = s0; }
+      nq = scaleAbout(an, su, sv); $('#fcount').textContent = `Scale ${Math.round(su * 100)}% × ${Math.round(sv * 100)}%`;
+    }
+  } else if (k[0] === 'e') {
+    const i = +k[1], j = (i + 1) % 4;
+    if (mode === 'distort' || mode === 'persp') { nq[i] = [P0[i][0] + dx, P0[i][1] + dy]; nq[j] = [P0[j][0] + dx, P0[j][1] + dy]; }
+    else {
+      const o1 = (i + 2) % 4, o2 = (i + 3) % 4, mid = [(P0[i][0] + P0[j][0]) / 2, (P0[i][1] + P0[j][1]) / 2], an = ev.altKey ? pv0 : [(P0[o1][0] + P0[o2][0]) / 2, (P0[o1][1] + P0[o2][1]) / 2];
+      const [a0, b0] = toUV(mid[0] - an[0], mid[1] - an[1]), [a1, b1] = toUV(q.x - an[0], q.y - an[1]);
+      nq = i % 2 === 0 ? scaleAbout(an, 1, b0 ? b1 / b0 : 1) : scaleAbout(an, a0 ? a1 / a0 : 1, 1);
+    }
+  } else if (k[0] === 's') {
+    const i = +k[1], j = (i + 1) % 4, ex = P0[j][0] - P0[i][0], ey = P0[j][1] - P0[i][1], el = Math.hypot(ex, ey) || 1, t = (dx * ex + dy * ey) / el;
+    let w = [ex / el * t, ey / el * t];
+    if (mode === 'distort' || mode === 'persp') w = [dx, dy];
+    nq[i] = [P0[i][0] + w[0], P0[i][1] + w[1]]; nq[j] = [P0[j][0] + w[0], P0[j][1] + w[1]];
+    $('#fcount').textContent = 'Skew';
+  } else return;
+  d.changed = true; tfApplyQuad(d, nq); renderStage();
+}
+function drawTf() {
+  const T = tfEnsure(); if (!T) return;
+  const k = 1 / screenScale(), q = T.q, g = S('g', { class: 'tfx' });
+  g.appendChild(S('path', { class: 'tfbox', d: 'M' + q.map(c => c[0] + ' ' + c[1]).join('L') + 'Z' }));
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; g.appendChild(S('line', { class: 'tfskew', x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': 10 * k, 'data-tq': 's' + i })); }
+  for (let i = 0; i < 4; i++) g.appendChild(S('circle', { class: 'tfrot', cx: q[i][0], cy: q[i][1], r: 20 * k, 'data-tq': 'r' + i }));
+  for (let i = 0; i < 4; i++) g.appendChild(S('rect', { class: 'tfh', x: q[i][0] - 4.5 * k, y: q[i][1] - 4.5 * k, width: 9 * k, height: 9 * k, 'data-tq': 'c' + i }));
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; g.appendChild(S('rect', { class: 'tfh e', x: (a[0] + b[0]) / 2 - 4 * k, y: (a[1] + b[1]) / 2 - 4 * k, width: 8 * k, height: 8 * k, 'data-tq': 'e' + i })); }
+  g.appendChild(S('circle', { class: 'tfpv', cx: T.pivot[0], cy: T.pivot[1], r: 5 * k, 'data-tq': 'pv' }));
+  for (const n of g.querySelectorAll('[data-tq]')) { const t = n.getAttribute('data-tq'); n.appendChild(S('title')).textContent = { c: 'Drag to scale (Shift keeps proportions). Ctrl/Cmd-drag to distort this corner, Ctrl/Cmd+Shift for perspective.', e: 'Drag to stretch one side. Ctrl/Cmd-drag moves the whole side.', s: 'Drag along this edge to skew', r: 'Drag to rotate (Shift snaps to 15°)', p: 'Pivot: rotation and Alt-scaling happen around this point. Drag to move it.' }[t[0]]; }
+  overlayG.appendChild(g);
+}
+function tfSection() {
+  if (tool !== 'transform' || playing) return '';
+  const n = sel.size, m = tfMode;
+  return `<div class="blk"><h2>Transform</h2>
+    <div class="seg" role="group" aria-label="Transform mode"><button data-act="tfm-free" class="${m === 'free' ? 'on' : ''}">Scale, rotate, skew</button><button data-act="tfm-distort" class="${m === 'distort' ? 'on' : ''}">Distort</button><button data-act="tfm-persp" class="${m === 'persp' ? 'on' : ''}">Perspective</button></div>
+    <p class="hint" style="margin:6px 0">${n ? `${n} object${n > 1 ? 's' : ''} selected.` : 'Click art to select it, drag a box around it, or lasso it first with L.'} Corners scale (Shift keeps proportions), side handles stretch, just outside a corner rotates, and dragging along an edge skews. Hold Ctrl or Cmd on a corner to distort it, add Shift for perspective. Alt scales around the pivot, which you can drag.</p>
+    ${n ? `<div class="btns"><button data-act="tfflipx">Flip horizontal</button><button data-act="tfflipy">Flip vertical</button><button data-act="tfreset">Square up the box</button></div>` : ''}</div>`;
+}
 function invMap(e, p) {
   const a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = p.x - e.x, dy = p.y - e.y;
   return { x: (c * dx + s * dy) / (e.sx || 1e-6), y: (-s * dx + c * dy) / (e.sy || 1e-6) };
@@ -1301,8 +1530,9 @@ function ptsBox(rings) {
   for (const r of rings || []) for (const q of r) { x1 = Math.min(x1, q[0]); y1 = Math.min(y1, q[1]); x2 = Math.max(x2, q[0]); y2 = Math.max(y2, q[1]); }
   return isFinite(x1) ? [x1, y1, x2 - x1, y2 - y1] : [0, 0, 0, 0];
 }
+const imgPrim = e => { const G = IMG_GRID, g = []; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) g.push([i / G * e.w, j / G * e.h]); return { img: e.img, rings: [g], sw: 1 }; };
 function geomBox(e) {
-  if (e.type === 'image') return [0, 0, e.w, e.h];
+  if (e.type === 'image') return e.lattice ? ptsBox([e.lattice.pts]) : [0, 0, e.w, e.h];
   if (e.type === 'rect') return [0, 0, e.w, e.h];
   if (e.type === 'ellipse') return [-e.rx, -e.ry, 2 * e.rx, 2 * e.ry];
   if (e.type === 'path') return ptsBox([e.pts]);
@@ -1531,7 +1761,8 @@ function renderEl(e, off, depth, interactive) {
     else n = p;
   } else if (e.type === 'image') {
     const r = imgStore.get(e.img);
-    n = r ? S('image', { href: r.data, x: 0, y: 0, width: e.w, height: e.h, preserveAspectRatio: 'none' }) : S('rect', { x: 0, y: 0, width: e.w, height: e.h, fill: '#ccc', stroke: '#999', 'stroke-dasharray': '6 4' });
+    if (r && e.lattice) { n = S('g'); latticeSVG(n, warpPrims([imgPrim(e)], e.lattice)); }
+    else n = r ? S('image', { href: r.data, x: 0, y: 0, width: e.w, height: e.h, preserveAspectRatio: 'none' }) : S('rect', { x: 0, y: 0, width: e.w, height: e.h, fill: '#ccc', stroke: '#999', 'stroke-dasharray': '6 4' });
   } else if (e.type === 'dabs') {
     const r = liveDab === e ? null : dabsRender(e.pts, e.color, e.b, e.erase, dabK(), true);
     n = r ? S('image', { href: r.url, x: r2(r.x), y: r2(r.y), width: r2(r.w), height: r2(r.h), preserveAspectRatio: 'none' }) : S('g');
@@ -1632,7 +1863,7 @@ function drawEl(c, e, off, depth) {
     c.restore(); return;
   }
   c.save(); applyXf(c, e); c.lineJoin = 'round'; c.lineCap = 'round';
-  if (e.type === 'image') { const el = imgEl(e.img); if (el) { c.globalAlpha *= a; if (e.clip && e.clip.length) c.clip(new Path2D(ringsD(e.clip)), 'evenodd'); c.drawImage(el, 0, 0, e.w, e.h); } c.restore(); return; }
+  if (e.type === 'image') { const el = imgEl(e.img); if (el) { c.globalAlpha *= a; if (e.clip && e.clip.length) c.clip(new Path2D(ringsD(e.clip)), 'evenodd'); if (e.lattice) drawWarpedImage(c, el, warpPrims([imgPrim(e)], e.lattice)[0]); else c.drawImage(el, 0, 0, e.w, e.h); } c.restore(); return; }
   if (e.type === 'dabs') {
     const m = c.getTransform(), r = dabsRender(e.pts, e.color, e.b, e.erase, clamp(Math.hypot(m.a, m.b), .5, 4), false);
     if (r) { c.globalAlpha *= a; if (e.erase) c.globalCompositeOperation = 'destination-out'; if (e.clip && e.clip.length) c.clip(new Path2D(ringsD(e.clip)), 'evenodd'); c.drawImage(r.cv, r.x, r.y, r.w, r.h); }
@@ -1755,8 +1986,24 @@ function drawOverlay() {
   if ((tool === 'bone' || tool === 'select') && !playing) { drawBones(); drawRigs(); }
   if (wpaint && !playing) { wRing = S('circle', { class: 'wring', cx: -1e5, cy: -1e5, r: wbrush.size / 2, 'pointer-events': 'none' }); overlayG.appendChild(wRing); }
   if (tool === 'subsel' && sel.size === 1 && !playing) drawSubPoints([...sel][0]);
+  if (tool === 'transform' && sel.size && !playing && !(drag && drag.mode === 'marquee')) drawTf();
+  if (latMarq && latMarq.pts && latMarq.pts.length > 1) overlayG.appendChild(S('path', { class: 'marq', d: 'M' + latMarq.pts.map(q => q.x + ' ' + q.y).join('L') + 'Z' }));
   if (lasso && lasso.pts.length > 1) overlayG.appendChild(S('path', { class: 'marq', d: 'M' + lasso.pts.map(q => q.x + ' ' + q.y).join('L') + 'Z' }));
   if (bonePrev) overlayG.appendChild(S('line', { class: 'rline', x1: bonePrev.a.x, y1: bonePrev.a.y, x2: bonePrev.b.x, y2: bonePrev.b.y, 'stroke-width': 3 }));
+  if (selPart.size && !playing) {
+    const k = 1 / screenScale(), defs = S('defs'), pat = S('pattern', { id: 'selHatch', width: 6 * k, height: 6 * k, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    pat.appendChild(S('rect', { width: 6 * k, height: 6 * k, fill: 'rgba(10,132,255,.16)' })); pat.appendChild(S('line', { x1: 0, y1: 0, x2: 0, y2: 6 * k, stroke: '#0a84ff', 'stroke-width': 2.2 * k }));
+    defs.appendChild(pat); overlayG.appendChild(defs);
+    for (const [id, part] of [...selPart]) {
+      if (!sel.has(id)) { selPart.delete(id); continue; }
+      const f = findEl(id); if (!f) continue; const e = dispEl(id) || f.el;
+      for (const pr of primsEl(e, C().frame - f.key.f, 0)) {
+        const d = primD(pr);
+        if (part === 'fill' && pr.fill) overlayG.appendChild(S('path', { d, fill: 'url(#selHatch)', stroke: 'none', 'fill-rule': pr.rule || 'nonzero', 'pointer-events': 'none' }));
+        if (part === 'stroke' && pr.stroke && pr.stroke !== 'none') overlayG.appendChild(S('path', { d, fill: 'none', stroke: '#0a84ff', 'stroke-opacity': .7, 'stroke-width': Math.max(pr.sw, 2 * k), 'stroke-dasharray': `${4 * k} ${3 * k}`, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'pointer-events': 'none' }));
+      }
+    }
+  }
   const single = sel.size === 1 && tool === 'select' && !playing;
   for (const id of sel) {
     const node = contentG.querySelector(`[data-id="${id}"]`); if (!node) continue;
@@ -1803,7 +2050,7 @@ function drawLattice(id) {
   overlayG.appendChild(S('path', { class: 'selbox', d, 'stroke-dasharray': '4 3' }));
   const picked = latSelFor === id ? latSel : new Set();
   P2.forEach((p, i) => { const r = i % n, c = Math.floor(i / n), inner = r > 0 && r < n - 1 && c > 0 && c < n - 1; overlayG.appendChild(S('circle', { class: 'hdl' + (inner ? ' inner' : '') + (picked.has(i) ? ' picked' : ''), 'data-l': i, cx: p.x, cy: p.y, r: (inner || picked.has(i) ? 6.5 : 5.5) * px, style: 'cursor:move' })); });
-  if (latMarq) { const a = latMarq.a, b = latMarq.b; overlayG.appendChild(S('rect', { class: 'marq', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) })); }
+  if (latMarq && !latMarq.pts) { const a = latMarq.a, b = latMarq.b; overlayG.appendChild(S('rect', { class: 'marq', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) })); }
 }
 function drawHandles(id, node) {
   const e = dispEl(id); if (!e) return;
@@ -1868,8 +2115,20 @@ svg.addEventListener('pointerdown', ev => {
   if (rbSel) { rbSel = null; renderProps(); }
   if (tool === 'bucket') { bucketAt(ev); return; }
   if (tool === 'ink') { inkAt(ev); return; }
+  if (tool === 'transform') {
+    const th = ev.target.closest ? ev.target.closest('[data-tq]') : null, T = sel.size ? tfEnsure() : null;
+    if (th && T) { startTf(th.getAttribute('data-tq'), p, ev); return; }
+    const hid = hitEl(ev);
+    if (T && inQuad(T.q, p.x, p.y) && (!hid || sel.has(hid))) { startTf('move', p, ev); return; }
+    if (hid) {
+      const f = findEl(hid);
+      if (f && !curTL().layers[f.li].locked) { if (ev.shiftKey) { sel.has(hid) ? sel.delete(hid) : sel.add(hid); } else sel = new Set([hid]); selPart.clear(); C().layer = f.li; renderAll(); if (sel.has(hid) && !ev.shiftKey) startTf('move', p, ev); return; }
+    }
+    if (!ev.shiftKey) { sel.clear(); selPart.clear(); }
+    marquee = { a: p, b: p, ca: [ev.clientX, ev.clientY], cb: [ev.clientX, ev.clientY] }; drag = { mode: 'marquee' }; renderAll(); return;
+  }
   if (tool === 'lasso') {
-    if (!ev.shiftKey) sel.clear();
+    if (!ev.shiftKey) { sel.clear(); selPart.clear(); }
     lasso = { pts: [p], cpts: [[ev.clientX, ev.clientY]] }; drag = { mode: 'lasso' }; renderStage(); renderProps(); return;
   }
   if (tool === 'subsel') {
@@ -1912,7 +2171,7 @@ svg.addEventListener('pointerdown', ev => {
     const hid = hitEl(ev);
     if (sel.size === 1 && (!hid || sel.has(hid))) {
       // drag a box to pick several lattice points
-      latMarq = { a: p, b: p, ca: [ev.clientX, ev.clientY], cb: [ev.clientX, ev.clientY], hid, shift: ev.shiftKey };
+      latMarq = { pts: [p], cpts: [[ev.clientX, ev.clientY]], hid, shift: ev.shiftKey };
       drag = { mode: 'latmarq' }; return;
     }
     if (hid) {
@@ -1935,16 +2194,18 @@ svg.addEventListener('pointerdown', ev => {
       if (lastClick.id === id && now - lastClick.t < 380) {
         const f = findEl(id); lastClick = { id: null, t: 0 };
         if (f && f.el.type === 'instance') { enterInPlace(f.el, f.key); return; }
+        if (f && twoPart(f.el)) { selPart.delete(id); sel = new Set([id]); selWhole = new Set([id]); drag = { mode: 'move', start: p, orig: null, moved: false }; renderAll(); return; }
       }
       lastClick = { id, t: now };
-      if (ev.shiftKey) { sel.has(id) ? sel.delete(id) : sel.add(id); }
-      else if (!sel.has(id)) sel = new Set([id]);
+      const fe = findEl(id), part = partClick && fe && twoPart(fe.el) ? partAt(fe.el, C().frame - fe.key.f, p) : null;
+      if (ev.shiftKey) { if (sel.has(id)) { sel.delete(id); selPart.delete(id); } else { sel.add(id); if (part) selPart.set(id, part); } }
+      else if (!sel.has(id) || (part && sel.size === 1 && !selWhole.has(id) && selPart.get(id) !== part)) { sel = new Set([id]); selPart = new Map(part ? [[id, part]] : []); selWhole = new Set(); }
       drag = { mode: 'move', start: p, orig: null, moved: false };
     } else {
       if (ev.target.closest && ev.target.closest('[data-rigged]') && !ev.shiftKey) toast('This drawing is posed by bones here, so its lines are locked on this frame. Drag the bones to pose it, or right-click a bone and choose Reset pose to edit the lines.');
       if (lastClick.id === '__bg' && now - lastClick.t < 380 && ctx.length > 1) { lastClick = { id: null, t: 0 }; exitTo(ctx.length - 2); return; }
       lastClick = { id: '__bg', t: now };
-      if (!ev.shiftKey) sel.clear();
+      if (!ev.shiftKey) { sel.clear(); selPart.clear(); }
       marquee = { a: p, b: p, ca: [ev.clientX, ev.clientY], cb: [ev.clientX, ev.clientY] };
       drag = { mode: 'marquee' };
     }
@@ -2004,6 +2265,7 @@ svg.addEventListener('pointermove', ev => {
     if (!liveRAF) liveRAF = requestAnimationFrame(() => { liveRAF = 0; drawLive(); });
     return;
   }
+  if (drag.mode === 'tf') { tfMove(ev); return; }
   if (drag.mode === 'lasso') { lasso.pts.push(toLocal(editG, ev.clientX, ev.clientY)); lasso.cpts.push([ev.clientX, ev.clientY]); drawOverlay(); return; }
   if (drag.mode === 'wpaint') { wPaintAt(toLocal(editG, ev.clientX, ev.clientY)); if (wRing) { const q = toLocal(editG, ev.clientX, ev.clientY); wRing.setAttribute('cx', q.x); wRing.setAttribute('cy', q.y); } return; }
   if (drag.mode === 'vbrush') {
@@ -2038,7 +2300,7 @@ svg.addEventListener('pointermove', ev => {
     for (const [k, o] of drag.orig) drag.el.lattice.pts[k] = [r2(o[0] + dx), r2(o[1] + dy)];
     drag.changed = true; renderStage(); return;
   }
-  if (drag.mode === 'latmarq') { latMarq.b = toLocal(editG, ev.clientX, ev.clientY); latMarq.cb = [ev.clientX, ev.clientY]; drawOverlay(); return; }
+  if (drag.mode === 'latmarq') { latMarq.pts.push(toLocal(editG, ev.clientX, ev.clientY)); latMarq.cpts.push([ev.clientX, ev.clientY]); drawOverlay(); return; }
   const p = toLocal(editG, ev.clientX, ev.clientY);
   if (drag.mode === 'xform') { doTransform(p, ev.shiftKey); return; }
   if (drag.mode === 'move') {
@@ -2046,7 +2308,7 @@ svg.addEventListener('pointermove', ev => {
     if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 1.5 / zoom) return;
     if (!drag.orig) {
-      autoKey(selItems().map(it => it.li));
+      autoKey(selItems().map(it => it.li)); splitParts();
       const items = selItems();
       if (items.length === 1) {
         const bones = getBones(items[0].key);
@@ -2102,9 +2364,11 @@ function endDrag(ev) {
       const tl = curTL();
       contentG.querySelectorAll('[data-id]').forEach(n => {
         const li = +n.closest('[data-layer]').getAttribute('data-layer'); if (tl.layers[li].locked) return;
-        const b = n.getBoundingClientRect();
-        if (inside((b.left + b.right) / 2, (b.top + b.bottom) / 2)) { sel.add(n.getAttribute('data-id')); C().layer = li; }
+        const b = n.getBoundingClientRect(); let hits = 0;
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (inside(b.left + b.width * (i + .5) / 3, b.top + b.height * (j + .5) / 3)) hits++;
+        if (hits >= 5 || inside((b.left + b.right) / 2, (b.top + b.bottom) / 2)) { sel.add(n.getAttribute('data-id')); C().layer = li; }
       });
+      if (sel.size) toast(`${sel.size} object${sel.size > 1 ? 's' : ''} selected. Press Q to transform, or W to warp with a 16-point grid.`);
     }
     renderAll(); return;
   }
@@ -2124,14 +2388,16 @@ function endDrag(ev) {
   if (d.mode === 'lat') { if (d.changed) commit(); else renderAll(); return; }
   if (d.mode === 'latmarq') {
     const m = latMarq; latMarq = null;
-    const [ax, ay] = m.ca, [bx, by] = m.cb;
-    if (Math.abs(ax - bx) < 4 && Math.abs(ay - by) < 4) { if (!m.hid) { sel.clear(); latSel = new Set(); } renderAll(); return; }
-    const x1 = Math.min(ax, bx), x2 = Math.max(ax, bx), y1 = Math.min(ay, by), y2 = Math.max(ay, by);
+    const poly = m.cpts, xs = poly.map(c => c[0]), ys = poly.map(c => c[1]);
+    if (Math.max(...xs) - Math.min(...xs) < 4 && Math.max(...ys) - Math.min(...ys) < 4) { if (!m.hid && !m.shift) { sel.clear(); latSel = new Set(); } renderAll(); return; }
+    const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
     const id = [...sel][0]; if (latSelFor !== id || !m.shift) { latSel = new Set(); latSelFor = id; }
-    overlayG.querySelectorAll('[data-l]').forEach(n => { const r = n.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2; if (cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2) latSel.add(+n.getAttribute('data-l')); });
+    overlayG.querySelectorAll('[data-l]').forEach(n => { const r = n.getBoundingClientRect(); if (inside((r.left + r.right) / 2, (r.top + r.bottom) / 2)) latSel.add(+n.getAttribute('data-l')); });
+    if (latSel.size) toast(`${latSel.size} point${latSel.size > 1 ? 's' : ''} selected. Drag one of them or use the arrow keys to move them together.`);
     renderAll(); return;
   }
   if (d.mode === 'xform') { if (d.changed) commit(); else renderAll(); return; }
+  if (d.mode === 'tf') { if (d.changed) { if (tfx) { tfx.keep = true; tfx.sig = tfSig(); } commit(); } else renderAll(); return; }
   if (d.mode === 'move') { if (d.moved) commit(); else renderAll(); }
   else if (d.mode === 'marquee') {
     const [ax, ay] = marquee.ca, [bx, by] = marquee.cb;
@@ -2307,6 +2573,7 @@ function drawLive() {
 }
 function setClip(e, abs) { if (!abs) { delete e.clip; return; } e.clip = abs.map(rg => rg.map(([x, y]) => [r2(x - e.x), r2(y - e.y)])); }
 function startTransform(h, p) {
+  splitParts();
   const id = [...sel][0]; let f = findEl(id); if (!f) return;
   if (curTL().layers[f.li].locked) return toast('This layer is locked');
   const made = autoKey([f.li]);
@@ -3146,10 +3413,17 @@ $('#bUpL').onclick = () => moveLayer(-1); $('#bDnL').onclick = () => moveLayer(1
 /* ---------- selection actions ---------- */
 function deleteSel() {
   const items = selItems(); if (!items.length) return;
-  for (const it of items) { const i = it.key.els.indexOf(it.el); if (i >= 0) it.key.els.splice(i, 1); }
-  sel.clear(); commit();
+  let parts = 0;
+  for (const it of items) {
+    const part = selPart.get(it.el.id);
+    if (part && twoPart(it.el)) { if (part === 'fill') { it.el.fill = null; it.el.grad = null; } else { it.el.stroke = null; it.el.sw = 0; } parts++; continue; }
+    const i = it.key.els.indexOf(it.el); if (i >= 0) it.key.els.splice(i, 1);
+  }
+  sel.clear(); selPart.clear(); commit();
+  if (parts) toast(parts > 1 ? `Deleted ${parts} parts` : 'Deleted. The rest of the shape is still there.');
 }
 function duplicateSel() {
+  splitParts();
   const items = selItems(); if (!items.length) return;
   const ns = new Set();
   for (const it of items) { const c = Object.assign(clone(it.el), { id: uid(), x: it.el.x + 12, y: it.el.y + 12 }); it.key.els.push(c); ns.add(c.id); }
@@ -3164,6 +3438,7 @@ function nudge(dx, dy) {
   }
   const items = editableItems(); if (!items.length) return; for (const it of items) { it.el.x = r2(it.el.x + dx); it.el.y = r2(it.el.y + dy); } commit(); }
 async function convertToSymbol(autoName) {
+  splitParts();
   const items = selItems(); if (!items.length) return toast('Select something on the stage first');
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   for (const it of items) { const n = contentG.querySelector(`[data-id="${it.el.id}"]`); if (!n) continue; const b = localBox(n); x1 = Math.min(x1, b.x1); y1 = Math.min(y1, b.y1); x2 = Math.max(x2, b.x2); y2 = Math.max(y2, b.y2); }
@@ -3331,6 +3606,7 @@ function clipSection() {
     <div class="btns">${n === 1 ? `<button data-act="csplitwin">Split audio…</button><button data-act="csplit" ${ph > c.start && ph < c.start + len ? '' : 'disabled'}>Split at playhead</button><button data-act="cplay">Play clip</button>` : ''}<button data-act="cdel">Delete</button></div></div>`;
 }
 function renderProps() {
+  fpRefreshSoon();
   const items = playing ? [] : selItems();
   let h = '';
   if (!items.length) {
@@ -3367,11 +3643,12 @@ function renderProps() {
       <div class="ffrow"><label for="p-first">First frame</label><button data-act="ff" data-d="-1" aria-label="Previous frame">−</button><input type="number" id="p-first" data-k="first" min="1" max="${n}" value="${(e.first | 0) + 1}"><button data-act="ff" data-d="1" aria-label="Next frame">+</button><span>of ${n}</span></div>
       ${lab}
       <h3>Frame picker</h3>
+      <div class="btns" style="margin-top:0"><button data-act="fpopen" class="on">Open Frame Picker window (F)</button></div>
       <div class="picker" id="picker"></div>
       <p class="hint">Sets what this keyframe shows from the symbol. Picking a frame while Looping is set to Loop switches it to Single frame.</p>
       ${sym ? layerPaletteHTML(e, sym) : ''}
       <div class="btns"><button data-act="editin">Edit in place</button><button data-act="convert">Convert to symbol</button><button data-act="dup">Duplicate</button><button data-act="del">Delete</button></div>`;
-    props.innerHTML = clipSection() + rigSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
+    props.innerHTML = clipSection() + rigSection() + tfSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
     const pk = $('#picker');
     for (let f = 0; f < Math.min(n, 200); f++) {
       const b = document.createElement('button'); b.className = 'pk' + (f === (e.first | 0) ? ' on' : '');
@@ -3398,6 +3675,12 @@ function renderProps() {
       <label class="chk" for="p-dsoft" style="margin-top:8px"><input type="checkbox" id="p-dsoft" data-k="dsoft" ${b.soft ? 'checked' : ''}>Soft build</label>
       <p class="hint">${e.pts.length / 4} dabs, kept as vectors, so these settings can change at any time.</p>
       <div class="btns"><button data-act="convert">Convert to symbol</button><button data-act="dup">Duplicate</button><button data-act="del">Delete</button></div>`;
+  } else if (items.length === 1 && selPart.has(items[0].el.id) && twoPart(items[0].el)) {
+    const base = items[0].el, e = dispEl(base.id) || base, part = selPart.get(base.id), kind = { rect: 'rectangle', ellipse: 'oval', path: 'shape' }[e.type] || 'shape';
+    h = part === 'fill'
+      ? `<h2>Fill</h2><p class="hint" style="margin:0 0 6px">Only the fill of this ${kind} is selected. Delete removes just the fill; dragging pulls it away from its outline. Double-click the shape to select fill and stroke together.</p><div class="grid2"><label for="p-fill">Fill colour<input type="color" id="p-fill" data-k="fill" value="${e.fill || '#ffffff'}"></label><span></span></div>`
+      : `<h2>Stroke</h2><p class="hint" style="margin:0 0 6px">Only the outline of this ${kind} is selected. Delete removes just the stroke; dragging pulls it away from its fill. Double-click the shape to select fill and stroke together.</p><div class="grid2"><label for="p-stroke">Stroke colour<input type="color" id="p-stroke" data-k="stroke" value="${e.stroke || '#000000'}"></label>${num('Stroke width', 'sw', r2(e.sw), 1, 'min="0.5"')}</div>`;
+    h += `<div class="btns"><button data-act="delpart">Delete ${part}</button><button data-act="wholepart">Select fill and stroke</button></div>`;
   } else if (items.length === 1) {
     const base = items[0].el, e = dispEl(base.id) || base;
     const kind = { rect: 'Rectangle', ellipse: 'Oval', path: 'Brush stroke', fill: 'Fill' }[e.type] || 'Shape';
@@ -3413,7 +3696,7 @@ function renderProps() {
     h = `<h2>${items.length} items selected</h2>
       <div class="btns"><button data-act="convert">Convert to symbol</button><button data-act="dup">Duplicate</button><button data-act="del">Delete</button></div>`;
   }
-  props.innerHTML = clipSection() + rigSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
+  props.innerHTML = clipSection() + rigSection() + tfSection() + vbrushSection() + paintSection() + layerSection() + frameSection() + `<div class="blk">${h}</div>`;
 }
 function applyProp(e, k, v) {
   switch (k) {
@@ -3508,6 +3791,12 @@ props.addEventListener('click', ev => {
   if (act === 'importtbr') { $('#tbrIn').click(); return; }
   if (act === 'sndimp') { $('#audioIn').click(); return; }
   if (act === 'sndfit') { fitTimelineToSound(); return; }
+  if (act === 'delpart') { deleteSel(); return; }
+  if (act.startsWith('tfm-')) { tfMode = act.slice(4); renderProps(); toast({ free: 'Corners scale, edges skew, outside the corners rotates', distort: 'Distort: drag any corner on its own, or a side handle to move the whole side', persp: 'Perspective: drag a corner and the corner opposite it on the same side moves the other way' }[tfMode]); return; }
+  if (act === 'tfflipx' || act === 'tfflipy') { const fx = act === 'tfflipx'; tfProgram((q, pv) => q.map(c => fx ? [2 * pv[0] - c[0], c[1]] : [c[0], 2 * pv[1] - c[1]])); return; }
+  if (act === 'tfreset') { tfx = null; renderAll(); return; }
+  if (act === 'wholepart') { selPart.clear(); renderAll(); return; }
+  if (act === 'fpopen') { openFP(); return; }
   if (act === 'wpaint') { enterWPaint(); return; }
   if (act === 'wbdone') { exitWPaint(); return; }
   if (act === 'wbadd' || act === 'wbrem') { wbrush.mode = act === 'wbadd' ? 'add' : 'remove'; saveWB(); renderProps(); return; }
@@ -3597,6 +3886,7 @@ const IC = {
   select: `<svg viewBox="0 0 24 24"><path d="M6.5 2.8v16.4l4-3.9 2.7 6 2.6-1.2-2.7-5.9h5.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
   subsel: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icSsN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cb8ff"/><stop offset="1" stop-color="#0a6cff"/></linearGradient></defs><path d="M5 2.8v16.4l4-3.9 2.7 6 2.6-1.2-2.7-5.9H17z" fill="#fff" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/><rect x="15.2" y="2.6" width="6" height="6" rx="1.2" fill="url(#icSsN)" stroke="#fff" stroke-width="1.2"/></svg>`,
   lasso: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icLsR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#d98a12"/></linearGradient></defs><ellipse cx="12.5" cy="9" rx="8.3" ry="5.6" fill="rgba(255,214,102,.14)" stroke="url(#icLsR)" stroke-width="2.4"/><path d="M7.4 13.2c-1.6 1.6-1 3.4.3 4.2 1.4.9 1.1 2.6-.6 3.6" fill="none" stroke="url(#icLsR)" stroke-width="2.2" stroke-linecap="round"/><circle cx="7.3" cy="13.4" r="1.7" fill="#b86e0a"/></svg>`,
+  transform: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icTfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a0e3ff"/><stop offset="1" stop-color="#3b8ef5"/></linearGradient></defs><path d="M6.5 6 L19 4.5 L17.5 18.5 L4.5 17z" fill="url(#icTfB)" fill-opacity=".35" stroke="url(#icTfB)" stroke-width="1.6" stroke-linejoin="round"/><g fill="#fff" stroke="#2b7bf2" stroke-width="1.1"><rect x="4.6" y="4.1" width="3.8" height="3.8" rx=".6"/><rect x="17.1" y="2.6" width="3.8" height="3.8" rx=".6"/><rect x="15.6" y="16.6" width="3.8" height="3.8" rx=".6"/><rect x="2.6" y="15.1" width="3.8" height="3.8" rx=".6"/></g><circle cx="12" cy="11.5" r="1.8" fill="#fff" stroke="#ff9f0a" stroke-width="1.4"/></svg>`,
   lattice: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icLtB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2b7bf2"/></linearGradient></defs><path d="M3.5 4.5c5.5 2.2 11.5 2.2 17 0M3.5 12c5.5 3.6 11.5 3.6 17 0M3.5 19.5c5.5 1.2 11.5 1.2 17 0M3.5 4.5v15M12 6.2c-.8 4 .6 8.6 0 13.9M20.5 4.5v15" fill="none" stroke="url(#icLtB)" stroke-width="1.7" stroke-linecap="round"/><g fill="#ff9f0a" stroke="#fff" stroke-width="1"><circle cx="3.5" cy="4.5" r="2"/><circle cx="20.5" cy="4.5" r="2"/><circle cx="3.5" cy="19.5" r="2"/><circle cx="20.5" cy="19.5" r="2"/><circle cx="12" cy="14.6" r="2.2" fill="#ff453a"/></g></svg>`,
   pencil: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icPcB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ffcc00"/><stop offset="1" stop-color="#d9a300"/></linearGradient></defs><g transform="rotate(45 12 12)"><rect x="9.6" y="1.6" width="4.8" height="3" rx="1" fill="#ff8fa3" stroke="#b84a5e" stroke-width=".6"/><rect x="9.6" y="4.4" width="4.8" height="1.6" fill="#c9ced4" stroke="#7d8792" stroke-width=".5"/><rect x="9.6" y="6" width="4.8" height="11" fill="url(#icPcB)" stroke="#9c7a00" stroke-width=".6"/><path d="M9.6 17h4.8L12 22.4z" fill="#f3d6a8" stroke="#a3824f" stroke-width=".6" stroke-linejoin="round"/><path d="M11.1 20.4h1.8L12 22.4z" fill="#2c2c2e"/></g></svg>`,
   brush: `<svg viewBox="0 0 24 24"><defs><linearGradient id="icBrW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3a066"/><stop offset=".5" stop-color="#c47b3c"/><stop offset="1" stop-color="#8f5022"/></linearGradient><linearGradient id="icBrM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#b9c0c8"/><stop offset="1" stop-color="#7d8792"/></linearGradient><linearGradient id="icBrP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8dff"/><stop offset="1" stop-color="#0b4fc4"/></linearGradient></defs><g transform="rotate(40 12 12)"><rect x="10.4" y="11.2" width="3.2" height="11.6" rx="1.6" fill="url(#icBrW)" stroke="#5c3415" stroke-width=".6"/><rect x="9.9" y="8" width="4.2" height="4" rx=".6" fill="url(#icBrM)" stroke="#5f6770" stroke-width=".6"/><path d="M9.9 8.2C9.9 5 11 2.4 12 1c1 1.4 2.1 4 2.1 7.2z" fill="url(#icBrP)" stroke="#0a3a8c" stroke-width=".6"/><path d="M11.2 7.6c0-2 .4-3.6.8-4.6" stroke="#9cc6ff" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
@@ -3628,7 +3918,7 @@ const IC = {
   zoomout: `<svg viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.4" fill="rgba(100,170,255,.18)" stroke="#d0d4da" stroke-width="1.8"/><path d="M15.2 15.2l5.2 5.2" stroke="#d0d4da" stroke-width="2.6" stroke-linecap="round"/><path d="M7.6 10.4h5.6" stroke="#64aaff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   fit: `<svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="10" rx="1.4" fill="#f2f2f7"/><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4" fill="none" stroke="#64aaff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
-const KEYS = { select: 'V', subsel: 'A', lasso: 'L', lattice: 'W', pencil: 'Y', brush: 'B', paint: 'P', eraser: 'E', rect: 'R', oval: 'O', bucket: 'K', ink: 'S', bone: 'X' };
+const KEYS = { select: 'V', subsel: 'A', lasso: 'L', transform: 'Q', lattice: 'W', pencil: 'Y', brush: 'B', paint: 'P', eraser: 'E', rect: 'R', oval: 'O', bucket: 'K', ink: 'S', bone: 'X' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => { const t = b.dataset.tool; if (IC[t]) b.innerHTML = IC[t] + `<kbd>${KEYS[t] || ''}</kbd>`; });
 function iconBtn(id, ic, label) { const b = document.getElementById(id); if (b) b.innerHTML = `<span class="bi">${IC[ic]}</span>${label ? `<span>${label}</span>` : ''}`; }
 [['bPrev', 'prev', ''], ['bNext', 'next', ''], ['bOnion', 'onion', 'Onion skin'], ['bF5', 'addframe', 'Frame'], ['bSF5', 'delframe', 'Frame'], ['bF6', 'key', 'Keyframe'], ['bF7', 'blankkey', 'Blank key'], ['bSF6', 'clearkey', 'Clear key'], ['bTween', 'tween', 'Tween'], ['bUpL', 'up', ''], ['bDnL', 'down', ''], ['bUndo', 'undo', 'Undo'], ['bRedo', 'redo', 'Redo'], ['bQuickSave', 'save', 'Save'], ['bExport', 'export', 'Export'], ['zOut', 'zoomout', ''], ['zIn', 'zoomin', ''], ['zFit', 'fit', 'Fit']].forEach(a => iconBtn(...a));
@@ -3636,7 +3926,7 @@ function setPlayBtn(on) { iconBtn('bPlay', on ? 'stop' : 'play', on ? 'Stop' : '
 setPlayBtn(false);
 
 /* ---------- tools ---------- */
-function setTool(t) { tool = t; if (t !== 'select' && t !== 'bone') { rbSel = null; if (wpaint) { wpaint = null; wHeatCache = null; } } $('#bucketOpts').hidden = t !== 'bucket'; $('#brushOpts').hidden = !['brush', 'pencil', 'rect', 'oval', 'paint'].includes(t); $('#tBrushShape').hidden = $('#shapeLbl').hidden = t !== 'pencil'; $('#latOpts').hidden = t !== 'lattice'; $('#eraseOpts').hidden = t !== 'eraser'; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); if (!['select', 'brush', 'pencil', 'rect', 'oval', 'lattice', 'subsel', 'lasso', 'paint'].includes(t)) { sel.clear(); renderProps(); } else renderProps(); if (t === 'subsel' && sel.size > 1) { sel.clear(); renderProps(); } if (t === 'lattice') { const it = selItems(); if (it.length !== 1 || it[0].el.type !== 'instance') { sel.clear(); renderProps(); } } renderStage(); }
+function setTool(t) { tool = t; if (t !== 'select' && t !== 'bone') { rbSel = null; if (wpaint) { wpaint = null; wHeatCache = null; } } $('#bucketOpts').hidden = t !== 'bucket'; $('#brushOpts').hidden = !['brush', 'pencil', 'rect', 'oval', 'paint'].includes(t); $('#tBrushShape').hidden = $('#shapeLbl').hidden = t !== 'pencil'; $('#latOpts').hidden = t !== 'lattice'; $('#eraseOpts').hidden = t !== 'eraser'; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); if (!['select', 'brush', 'pencil', 'rect', 'oval', 'lattice', 'subsel', 'lasso', 'paint', 'transform'].includes(t)) { sel.clear(); renderProps(); } else renderProps(); if (t === 'subsel' && sel.size > 1) { sel.clear(); renderProps(); } if (t === 'lattice') { const it = selItems(); if (it.length && !(it.length === 1 && it[0].el.type === 'instance') && !it.some(x => curTL().layers[x.li].locked)) { convertToSymbol('Warp ' + (Object.keys(P.symbols).length + 1)).then(() => { const id = [...sel][0]; latSel = new Set(); latSelFor = id; renderAll(); toast('Wrapped the selection in a symbol so the warp grid can bend it. Drag the points, Shift-click to pick several, or drag around points to lasso them.'); }); } else if (it.length !== 1) { sel.clear(); renderProps(); } } renderStage(); }
 document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 function applyToolStyle(k, v) {
   const items = selItems().filter(it => it.el.type !== 'instance'); if (!items.length) return false;
@@ -4051,6 +4341,7 @@ document.addEventListener('keydown', ev => {
 /* clipboard for objects and frames */
 let clip = null, frameClip = null;
 function copySel(cut) {
+  splitParts();
   const items = selItems(); if (!items.length) return toast('Select something first');
   clip = { els: items.map(it => clone(dispEl(it.el.id) || it.el)) };
   if (cut) deleteSel(); else toast(`Copied ${items.length} item${items.length > 1 ? 's' : ''}`);
@@ -4069,7 +4360,7 @@ function pasteClip(at) {
   sel = ns; setTool(tool === 'select' || tool === 'subsel' || tool === 'lattice' ? tool : 'select'); commit();
 }
 function selectAll() {
-  const tl = curTL(), f = C().frame; sel = new Set();
+  const tl = curTL(), f = C().frame; sel = new Set(); selPart.clear();
   tl.layers.forEach(l => { if (l.locked || !l.visible) return; const k = keyAt(l, f); if (k) k.els.forEach(e => { if (e.type !== 'erase') sel.add(e.id); }); });
   if (tool !== 'select') setTool('select'); renderAll();
 }
@@ -4166,7 +4457,7 @@ function generalMenu() {
     { label: 'Load the example', run: () => $('#bSample').click() }];
 }
 function toolsSub() {
-  return [['select', 'Selection', 'V'], ['subsel', 'Subselection', 'A'], ['lasso', 'Lasso', 'L'], ['lattice', 'Lattice', 'W'], ['pencil', 'Pencil', 'Y'], ['brush', 'Brush', 'B'], ['paint', 'Textured brush', 'P'], ['eraser', 'Eraser', 'E'], ['rect', 'Rectangle', 'R'], ['oval', 'Oval', 'O'], ['bucket', 'Paint bucket', 'K'], ['ink', 'Ink bottle', 'S'], ['bone', 'Bone', 'X']]
+  return [['select', 'Selection', 'V'], ['subsel', 'Subselection', 'A'], ['lasso', 'Lasso', 'L'], ['transform', 'Transform', 'Q'], ['lattice', 'Warp', 'W'], ['pencil', 'Pencil', 'Y'], ['brush', 'Brush', 'B'], ['paint', 'Textured brush', 'P'], ['eraser', 'Eraser', 'E'], ['rect', 'Rectangle', 'R'], ['oval', 'Oval', 'O'], ['bucket', 'Paint bucket', 'K'], ['ink', 'Ink bottle', 'S'], ['bone', 'Bone', 'X']]
     .map(([t, l, k]) => ({ label: l, key: k, checked: tool === t, run: () => setTool(t) }));
 }
 function stageEmptyMenu(p) {
@@ -4393,14 +4684,18 @@ const MENUS = {
     { label: 'Duplicate', key: 'Ctrl+D', run: duplicateSel, disabled: !sel.size },
     { label: 'Delete', key: 'Del', run: deleteSel, disabled: !sel.size }, '-',
     { label: 'Select all', key: 'Ctrl+A', run: selectAll },
-    { label: 'Deselect all', key: 'Esc', run: () => { sel.clear(); renderAll(); }, disabled: !sel.size }, '-',
+    { label: 'Deselect all', key: 'Esc', run: () => { sel.clear(); selPart.clear(); renderAll(); }, disabled: !sel.size },
+    { label: 'One click selects fill or stroke', checked: partClick, run: togglePartClick }, '-',
     { label: 'Copy keyframe', run: copyFrames },
     { label: 'Paste keyframe', run: pasteFrames, disabled: !frameClip },
   ],
   view: () => [
     { label: 'Zoom in', key: '2', run: () => zoomBy(1.25) },
     { label: 'Zoom out', key: '1', run: () => zoomBy(1 / 1.25) },
-    { label: 'Fit stage in window', run: () => $('#zFit').click() }, '-',
+    { label: 'Fit stage in window', run: () => $('#zFit').click() },
+    { label: 'Zoom timeline in', key: '2 in timeline', run: () => tlZoom(1) },
+    { label: 'Zoom timeline out', key: '1 in timeline', run: () => tlZoom(-1) }, '-',
+    { label: 'Frame Picker', key: 'F', checked: !$('#fpwin').hidden, run: () => $('#fpwin').hidden ? openFP() : closeFP() },
     { label: 'Onion skin', checked: onion, run: () => $('#bOnion').click() },
     ctx.length > 1 ? { label: 'Back to Scene', key: 'Esc', run: () => exitTo(0) } : null,
     '-', { label: 'Tools', sub: toolsSub },
@@ -4438,10 +4733,45 @@ const MENUS = {
   help: () => [
     { label: 'Keyboard shortcuts', run: () => { const d = document.querySelector('#side details'); d.open = true; d.scrollIntoView({ block: 'nearest' }); } },
     { label: 'Right-click anything for more options', disabled: true },
-    { label: 'About Loopwerx', run: () => toast('Loopwerx, from Milowerx: a Flash-style animator with symbols, nested timelines, tweens, bones, lattices and paint brushes. Your projects are saved in this browser.') },
+    { label: "What's new", run: () => showWhatsNew() },
+    { label: 'About Loopwerx', run: () => showAbout() },
   ],
 };
 const menubar = $('#menubar');
+
+/* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
+const APP_VERSION = '0.10.0', APP_BUILD = '2026-12-13';
+const CHANGES = [
+  { v: '0.10.0', d: '2026-12-13', items: [
+    'Transform tool (Q): scale, rotate and skew anything you select, including several objects and symbols at once. Ctrl or Cmd on a corner distorts it; add Shift for perspective. The pivot can be dragged.',
+    'The Lattice is now called Warp (W). Switching to it with art selected wraps that art so the 16-point grid can bend it straight away.',
+    'Drag around warp points to lasso them, or Shift-click to pick several, then move only those.',
+    'The Lasso picks objects that are mostly inside it, and tells you how to transform or warp them next.',
+    'Pictures can be distorted and warped too.'
+  ] },
+  { v: '0.9.0', d: '2026-11-25', items: [
+    'Version number in the top bar, with this What\'s new list.',
+    'One click selects just the fill or just the stroke of a shape; a double-click selects both. Delete removes only the part you picked.',
+    '1 and 2 zoom the timeline after you click in it.',
+    'Frame Picker window (F): see every frame inside a symbol and click one to show it.',
+    'HTML panels inside .zxp extensions now open in their own window.',
+    'Saving and exporting work in an ordinary browser tab as well as in Claude.'
+  ] }
+];
+$('#verBtn').textContent = 'v' + APP_VERSION;
+function showWhatsNew() {
+  $('#outTitle').textContent = `What's new in Loopwerx v${APP_VERSION}`;
+  $('#outText').textContent = CHANGES.map(c => `v${c.v}  (${c.d})\n` + c.items.map(t => '  • ' + t).join('\n')).join('\n\n');
+  $('#outmodal').hidden = false;
+}
+function showAbout() { toast(`Loopwerx v${APP_VERSION} (built ${APP_BUILD}), from Milowerx: a Flash-style animator with symbols, nested timelines, tweens, bones, lattices and paint brushes. Your projects are saved in this browser.`); }
+$('#verBtn').addEventListener('click', showWhatsNew);
+/* say so once when a new version loads, so you can tell an update arrived */
+try {
+  const seen = localStorage.getItem('loopwerx-version');
+  if (seen && seen !== APP_VERSION) setTimeout(() => toast(`Loopwerx updated to v${APP_VERSION}. Click the version number in the top bar to see what's new.`), 900);
+  localStorage.setItem('loopwerx-version', APP_VERSION);
+} catch (e) {}
 function openTopMenu(btn) {
   menubar.querySelectorAll('button').forEach(b => b.classList.toggle('open', b === btn));
   const r = btn.getBoundingClientRect(); openMenu(r.left, r.bottom + 2, MENUS[btn.dataset.menu]());
@@ -4746,7 +5076,13 @@ function jsflRuntime() {
     trace(s) { out.push(String(s)); }, outputPanel: { trace(s) { out.push(String(s)); }, clear() { out = []; }, save() { return false; } },
     get version() { return 'Loopwerx JSFL 1.0 (Animate-style API subset)'; }, configURI: 'file:///Loopwerx/', configDirectory: '/Loopwerx/', scriptURI: 'file:///Loopwerx/Commands/',
     browseForFileURL() { out.push('fl.browseForFileURL: picking files from a script is not supported'); return null; }, browseForFolderURL() { return null; },
-    runScript() { out.push('fl.runScript: running other script files is not supported'); return ''; },
+    runScript(uri, fn, ...args) {
+      const files = self.__files || {}, u = decodeURIComponent(String(uri || '')).replace(/\\/g, '/');
+      const key = Object.keys(files).sort((a, b) => b.length - a.length).find(k => u === k || u.endsWith('/' + k)) || Object.keys(files).find(k => u.split('/').pop() === k.split('/').pop());
+      if (!key) { out.push('fl.runScript: ' + uri + ' is not part of this extension, so it was skipped'); return ''; }
+      self.__mods = self.__mods || {}; const m = self.__mods[key] || (self.__mods[key] = files[key](fl, fl, FLfile, alertF, confirmF, promptF) || {});
+      if (!fn) return ''; const f = m[fn]; return typeof f === 'function' ? f.apply(null, args) : '';
+    },
     createDocument() { return doc; }, openDocument() { return doc; }, closeDocument() {}, saveDocument() { return true; }, saveAll() {}, revertDocument() {},
     getThemeColor() { return '#2b2f35'; }, isFontInstalled() { return false; }, setActiveWindow() {}, selectTool() {}, showIdleMessage() {},
     xmlui: { get() { return ''; }, set() {}, accept() {}, cancel() {} }, tools: { activeTool: {}, toolObjs: [] },
@@ -4761,9 +5097,10 @@ function jsflRuntime() {
     P = ev.data.P; cur = ev.data.cur; selIds = ev.data.sel || []; symBoxes = ev.data.symBoxes || {};
     if (ev.data.fill) fillColor = ev.data.fill; if (ev.data.stroke) strokeColor = ev.data.stroke; if (ev.data.sw != null) strokeSize = ev.data.sw;
     let error = null;
-    try { self.__jsfl(fl, fl, FLfile, alertF, confirmF, promptF, doc); } catch (e) { error = (e && e.message) ? e.message + (e.lineNumber ? ' (line ' + e.lineNumber + ')' : '') : String(e); }
+    let ret; try { ret = self.__jsfl(fl, fl, FLfile, alertF, confirmF, promptF, doc); } catch (e) { error = (e && e.message) ? e.message + (e.lineNumber ? ' (line ' + e.lineNumber + ')' : '') : String(e); }
     for (const tl of [P.root, ...Object.values(P.symbols).map(s => s.tl)]) for (const l of tl.layers) { sortKeys(l); if (!l.keys.length || l.keys[0].f !== 0) l.keys.unshift({ f: 0, els: [] }); l.length = Math.max(l.length, ...l.keys.map(k => k.f + 1)); }
-    self.postMessage({ P, cur, sel: selIds, out, alerts, error });
+    let retS = ''; try { retS = ret == null ? '' : typeof ret === 'object' ? JSON.stringify(ret) : String(ret); } catch (e) { retS = String(ret); }
+    self.postMessage({ P, cur, sel: selIds, out, alerts, error, ret: retS });
   };
 }
 let jsflWorker = null;
@@ -4821,12 +5158,32 @@ async function installExtensionFiles(files) {
         extensions.push({ id: uid(), name: baseName(f.name), file: f.name, commands: [{ name: baseName(f.name), src }], notes: [] }); added++;
       } else if (/\.(zxp|mxp|zip)$/.test(lower)) {
         const JSZip = await loadJSZip(); const zip = await JSZip.loadAsync(await f.arrayBuffer());
-        const commands = [], notes = []; let name = baseName(f.name);
+        const commands = [], notes = []; let name = baseName(f.name), panels = [], files = null;
         const entries = Object.values(zip.files).filter(z => !z.dir);
+        const man = entries.find(z => /(^|\/)csxs\/manifest\.xml$/i.test(z.name));
+        if (man) {
+          const root = man.name.replace(/csxs\/manifest\.xml$/i, ''), xml = new DOMParser().parseFromString(await man.async('string'), 'application/xml');
+          const bn = xml.documentElement.getAttribute('ExtensionBundleName'); if (bn) name = bn;
+          for (const ex of xml.querySelectorAll('ExtensionList > Extension')) {
+            const id = ex.getAttribute('Id'), dx = [...xml.querySelectorAll('DispatchInfoList > Extension')].find(e => e.getAttribute('Id') === id); if (!dx) continue;
+            const q = sel0 => { const n = dx.querySelector(sel0); return n ? n.textContent.trim() : ''; }, type = q('UI > Type');
+            const mainP = q('Resources > MainPath'); if (!mainP || /^custom$/i.test(type)) continue;
+            const sz = dx.querySelector('Geometry > Size');
+            panels.push({ id, name: q('UI > Menu') || id, type: type || 'Panel', main: mainP.replace(/^\.\//, ''), script: q('Resources > ScriptPath').replace(/^\.\//, ''), w: +(sz && sz.querySelector('Width') ? sz.querySelector('Width').textContent : 320) || 320, h: +(sz && sz.querySelector('Height') ? sz.querySelector('Height').textContent : 420) || 420 });
+          }
+          files = {}; let total = 0;
+          for (const z of entries) {
+            if (!z.name.startsWith(root) || /^META-INF\//i.test(z.name.slice(root.length)) || /(^|\/)mimetype$/.test(z.name)) continue;
+            const rel = z.name.slice(root.length);
+            if (TEXT_EXT.test(rel)) { const v = await z.async('string'); total += v.length; files[rel] = { t: 'text', v }; }
+            else { const ext = (rel.split('.').pop() || '').toLowerCase(); if (!MIME[ext]) continue; const b64 = await z.async('base64'); if (b64.length > 4e6) continue; total += b64.length; files[rel] = { t: 'data', v: 'data:' + MIME[ext] + ';base64,' + b64 }; }
+            if (total > 40e6) { notes.push('The package is very large; some files were left out.'); break; }
+          }
+          if (panels.length) notes.push(`HTML panel${panels.length > 1 ? 's' : ''}: ${panels.map(p => p.name).join(', ')}. Panels open in a Loopwerx window and talk to Loopwerx's version of Flash's scripting API, so features Loopwerx doesn't have may not work.`);
+        }
         for (const z of entries) {
           const p = z.name, pl = p.toLowerCase();
           if (pl.endsWith('.mxi')) { const t = await z.async('string'); const m = t.match(/<macromedia-extension[^>]*\sname="([^"]+)"/i); if (m) name = m[1]; }
-          if (pl.endsWith('csxs/manifest.xml')) { const t = await z.async('string'); const m = t.match(/ExtensionBundleName="([^"]+)"/i) || t.match(/<Extension Id="([^"]+)"/i); if (m) name = m[1]; notes.push('Has an HTML panel (CEP). Panels cannot run in Loopwerx; any JSFL scripts inside are installed as commands.'); }
           if (pl.endsWith('.swf')) notes.push(`${p}: SWF panels and tools cannot run in a browser.`);
           if (pl.endsWith('.jsfl')) {
             const src = await z.async('string');
@@ -4834,8 +5191,10 @@ async function installExtensionFiles(files) {
             commands.push({ name: baseName(p), src });
           }
         }
-        if (!commands.length) notes.push('No JSFL commands were found in this package.');
-        extensions.push({ id: uid(), name, file: f.name, commands, notes: [...new Set(notes)] }); added++;
+        if (!commands.length && !panels.length) notes.push('No panels or JSFL commands were found in this package.');
+        const x = { id: uid(), name, file: f.name, commands: panels.length ? commands.filter(c => !/\/(tools)\//i.test(c.name)) : commands, notes: [...new Set(notes)], panels, files: panels.length ? files : null };
+        extensions.push(x); added++;
+        if (panels.length) setTimeout(() => openPanel(x.id, panels[0].id), 50);
       } else toast(`${f.name}: choose .jsfl, .zxp or .mxp files`);
     } catch (e) { toast(`${f.name} could not be read: ${e.message}`); }
   }
@@ -4844,9 +5203,9 @@ async function installExtensionFiles(files) {
 function showExtensions() {
   const ol = $('#olist');
   $('#otitle').textContent = 'Extensions';
-  $('#omodal .hint').textContent = 'Flash and Animate extensions installed in this browser. JSFL commands run against Loopwerx\'s version of Flash\'s scripting API; HTML or SWF panels and custom tools cannot run here.';
+  $('#omodal .hint').textContent = 'Flash and Animate extensions installed in this browser. HTML panels open in their own Loopwerx window, and JSFL commands run against Loopwerx\'s version of Flash\'s scripting API. SWF panels and custom tools cannot run here.';
   $('#omodal').hidden = false;
-  ol.innerHTML = (extensions.length ? extensions.map(x => `<div class="oitem" data-ext="${x.id}"><div class="meta"><div class="nm">${esc(x.name)}</div><div class="when">${esc(x.file)} · ${x.commands.length} command${x.commands.length === 1 ? '' : 's'}${x.commands.length ? ': ' + x.commands.map(c => esc(c.name)).join(', ') : ''}</div>${x.notes.map(n => `<div class="when" style="color:#ffb340">${esc(n)}</div>`).join('')}</div>${x.commands.length === 1 ? `<button data-xact="run">Run</button>` : ''}<button data-xact="del">Remove</button></div>`).join('')
+  ol.innerHTML = (extensions.length ? extensions.map(x => `<div class="oitem" data-ext="${x.id}"><div class="meta"><div class="nm">${esc(x.name)}</div><div class="when">${esc(x.file)}${(x.panels || []).length ? ` · ${x.panels.length} panel${x.panels.length > 1 ? 's' : ''}` : ''} · ${x.commands.length} command${x.commands.length === 1 ? '' : 's'}${x.commands.length ? ': ' + x.commands.map(c => esc(c.name)).join(', ') : ''}</div>${x.notes.map(n => `<div class="when" style="color:#ffb340">${esc(n)}</div>`).join('')}</div>${(x.panels || []).map(p => `<button data-xact="panel" data-pid="${esc(p.id)}">Open ${esc(p.name)}</button>`).join('')}${x.commands.length === 1 ? `<button data-xact="run">Run</button>` : ''}<button data-xact="del">Remove</button></div>`).join('')
     : '<p class="empty">No extensions installed yet.</p>') + '<div class="btns"><button data-xact="install">Install extension (.jsfl, .zxp, .mxp)…</button></div>';
 }
 $('#olist').addEventListener('click', async ev => {
@@ -4855,7 +5214,8 @@ $('#olist').addEventListener('click', async ev => {
   if (b.dataset.xact === 'install') { $('#extIn').click(); return; }
   const it = ev.target.closest('[data-ext]'), x = it && extensions.find(e => e.id === it.dataset.ext); if (!x) return;
   if (b.dataset.xact === 'run') { $('#omodal').hidden = true; runJSFL(x.commands[0].src, x.commands[0].name); }
-  if (b.dataset.xact === 'del') { if (!(await askConfirm(`Remove "${x.name}"?`))) return; extensions = extensions.filter(e => e !== x); saveExtensions(); showExtensions(); }
+  if (b.dataset.xact === 'panel') { $('#omodal').hidden = true; openPanel(x.id, b.dataset.pid); }
+  if (b.dataset.xact === 'del') { if (!(await askConfirm(`Remove "${x.name}"?`))) return; for (const pw of [...panelWins.values()]) if (pw.ext === x) closePanel(pw); extensions = extensions.filter(e => e !== x); saveExtensions(); showExtensions(); }
 }, true);
 $('#extIn').addEventListener('change', ev => { const files = [...ev.target.files]; ev.target.value = ''; if (files.length) installExtensionFiles(files); });
 $('#runIn').addEventListener('change', async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; runJSFL(await f.text(), baseName(f.name)); });
@@ -4864,7 +5224,9 @@ $('#outcopy').onclick = async () => { try { await navigator.clipboard.writeText(
 $('#outmodal').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $('#outmodal').hidden = true; } });
 function commandsMenu() {
   const items = [];
-  if (!extensions.length) items.push({ label: 'No commands installed yet', disabled: true });
+  const pans = extensions.flatMap(x => (x.panels || []).map(p => ({ label: p.name, run: () => openPanel(x.id, p.id) })));
+  if (pans.length) items.push({ header: 'Panels' }, ...pans, '-');
+  if (!extensions.some(x => x.commands.length)) items.push({ label: 'No commands installed yet', disabled: true });
   for (const x of extensions) {
     if (x.commands.length === 1) items.push({ label: x.commands[0].name, run: () => runJSFL(x.commands[0].src, x.commands[0].name) });
     else if (x.commands.length > 1) items.push({ label: x.name, sub: x.commands.map(c => ({ label: c.name, run: () => runJSFL(c.src, c.name) })) });
@@ -5140,6 +5502,328 @@ document.addEventListener('keydown', ev => {
 }, true);
 svg.addEventListener('pointerdown', () => { if (clipSel.size) { clipSel = new Set(); renderTimeline(); renderProps(); } }, true);
 
+/* ---------- floating windows ---------- */
+function makeDraggable(win, bar, key) {
+  try { const r = JSON.parse(localStorage.getItem('loopwerx-win-' + key) || 'null'); if (r) Object.assign(win.style, { left: clamp(r.l, 0, innerWidth - 120) + 'px', top: clamp(r.t, 0, innerHeight - 60) + 'px', right: 'auto', bottom: 'auto', width: r.w + 'px', height: r.h + 'px' }); } catch (e) {}
+  const save = () => { const r = win.getBoundingClientRect(); try { localStorage.setItem('loopwerx-win-' + key, JSON.stringify({ l: r.left, t: r.top, w: r.width, h: r.height })); } catch (e) {} };
+  bar.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || ev.target.closest('button,input,select')) return;
+    const r = win.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+    Object.assign(win.style, { left: r.left + 'px', top: r.top + 'px', right: 'auto', bottom: 'auto' });
+    const mv = e => { win.style.left = clamp(e.clientX - dx, -r.width + 100, innerWidth - 100) + 'px'; win.style.top = clamp(e.clientY - dy, 0, innerHeight - 40) + 'px'; };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); save(); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+  if (window.ResizeObserver) { let t = 0; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(save, 300); }).observe(win); }
+}
+
+/* ---------- Frame Picker window: see inside a symbol and choose the frame it shows ---------- */
+const fp = { size: 76, filter: 'all', auto: true, sig: '', hover: null, live: false, raf: 0 };
+try { Object.assign(fp, JSON.parse(localStorage.getItem('loopwerx-fp') || '{}'), { sig: '', hover: null, live: false, raf: 0 }); } catch (e) {}
+const saveFPopts = () => { try { localStorage.setItem('loopwerx-fp', JSON.stringify({ size: fp.size, filter: fp.filter, auto: fp.auto })); } catch (e) {} };
+/* the symbol to work on: the selected one, or the only symbol on the current layer at this frame */
+function fpTarget() {
+  const it = selItems().find(x => x.el.type === 'instance'); if (it) return it;
+  const tl = curTL(), li = C().layer, l = tl.layers[li]; if (!l) return null;
+  const k = keyAt(l, C().frame); if (!k) return null;
+  const ins = k.els.filter(e => e.type === 'instance'); return ins.length === 1 ? { el: ins[0], key: k, li } : null;
+}
+function fpFrames(sym) {
+  const n = tlLen(sym.tl), labels = symLabels(sym);
+  if (fp.filter === 'labels') return [...labels.keys()].sort((a, b) => a - b);
+  if (fp.filter === 'keys') { const set = new Set(); for (const l of sym.tl.layers) for (const k of l.keys) if (k.f < n) set.add(k.f); return [...set].sort((a, b) => a - b); }
+  return Array.from({ length: Math.min(n, 400) }, (_, i) => i);
+}
+function fpThumb(symId, f) { const t = thumb(symId, f); t.style.background = P.bg || '#fff'; return t; }
+function openFP() { $('#fpwin').hidden = false; fp.sig = ''; fpRefresh(); }
+function closeFP() { $('#fpwin').hidden = true; }
+function fpRefreshSoon() { if ($('#fpwin').hidden || fp.raf) return; fp.raf = requestAnimationFrame(() => { fp.raf = 0; fpRefresh(); }); }
+function fpShown(t) { const e = dispEl(t.el.id) || t.el; return innerFrame(e, C().frame - t.key.f); }
+function fpPreview(symId, f, labels) {
+  const pv = $('#fpprev'); pv.innerHTML = ''; pv.appendChild(fpThumb(symId, f));
+  const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = 'Frame ' + (f + 1) + (labels && labels.get(f) ? ' · ' + labels.get(f) : ''); pv.appendChild(cap);
+}
+function fpRefresh() {
+  if ($('#fpwin').hidden) return;
+  const t = fpTarget(), grid = $('#fpgrid'), slide = $('#fpslide');
+  $('#fpsize').value = fp.size; $('#fpfilter').value = fp.filter; $('#fpauto').checked = fp.auto; grid.style.setProperty('--fps', fp.size + 'px');
+  if (!t) {
+    if (fp.sig !== 'none') { fp.sig = 'none'; grid.innerHTML = '<p class="empty">Select a symbol on the stage, or click a layer that holds one symbol. Its frames show up here, and clicking one makes the symbol show it.</p>'; $('#fpprev').innerHTML = '<p class="empty">No symbol</p>'; }
+    $('#fpsub').textContent = ''; $('#fpat').textContent = `Frame ${C().frame + 1}`; $('#fpcur').textContent = ''; slide.disabled = true; return;
+  }
+  const e = dispEl(t.el.id) || t.el, sym = P.symbols[e.sym]; if (!sym) return;
+  const n = tlLen(sym.tl), labels = symLabels(sym), shown = fpShown(t), l = curTL().layers[t.li];
+  $('#fpsub').textContent = `${sym.name} on "${l.name}"`;
+  $('#fpat').textContent = `Timeline frame ${C().frame + 1}${t.key.f === C().frame ? ' · keyframe' : ''}`;
+  $('#fpcur').textContent = `frame ${shown + 1} of ${n}${labels.get(shown) ? ' · ' + labels.get(shown) : ''}${e.loop !== 'single' ? (e.loop === 'loop' ? ' (looping)' : ' (playing once)') : ''}`;
+  slide.disabled = false; slide.max = n; if (!fp.live) slide.value = shown + 1;
+  const sig = [e.sym, n, fp.filter, docVer, hi].join('|');
+  if (sig !== fp.sig) {
+    fp.sig = sig; grid.innerHTML = '';
+    const frames = fpFrames(sym);
+    if (!frames.length) grid.innerHTML = `<p class="empty">${fp.filter === 'labels' ? 'This symbol has no frame labels yet. Open it and give its keyframes labels (like A, E, O for mouth shapes).' : 'Nothing to show.'}</p>`;
+    for (const f of frames) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fpk'; b.dataset.f = f; b.title = `Show frame ${f + 1}${labels.get(f) ? ' (' + labels.get(f) + ')' : ''}`;
+      b.appendChild(fpThumb(e.sym, f)); const sp = document.createElement('span'); sp.textContent = labels.get(f) ? `${f + 1} ${labels.get(f)}` : String(f + 1); b.appendChild(sp); grid.appendChild(b);
+    }
+    fp.pvKey = null;
+  }
+  grid.querySelectorAll('.fpk').forEach(b => b.classList.toggle('on', +b.dataset.f === shown));
+  const pf = fp.hover != null ? fp.hover : shown, pk = e.sym + '|' + pf + '|' + fp.sig;
+  if (fp.pvKey !== pk) { fp.pvKey = pk; fpPreview(e.sym, pf, labels); }
+}
+function fpPick(f, live) {
+  const t0 = fpTarget(); if (!t0) return;
+  const tl = curTL(), l = tl.layers[t0.li]; if (l.locked) { toast('This layer is locked'); return; }
+  let t = t0;
+  if (fp.auto && t.key.f !== C().frame) {
+    const k = t.key, nk = { f: C().frame, els: frameEls(l, k, C().frame).map(clone), tween: k.tween, ease: k.ease };
+    if (k.orient) nk.orient = true; if (k.bones) nk.bones = clone(k.bones);
+    l.keys.push(nk); sortKeys(l); const el = nk.els.find(x => x.id === t0.el.id); if (!el) return; t = { el, key: nk, li: t0.li };
+  }
+  t.el.first = clamp(f, 0, tlLen(P.symbols[t.el.sym].tl) - 1); if (t.el.loop === 'loop') t.el.loop = 'single';
+  sel = new Set([t.el.id]); selPart.clear(); C().layer = t.li;
+  if (live) { renderStage(); renderTimeline(); fpRefresh(); } else commit();
+}
+function fpStepKey(dir) {
+  const t = fpTarget(), li = t ? t.li : C().layer, l = curTL().layers[li]; if (!l) return;
+  const fs = l.keys.map(k => k.f), f = C().frame, nf = dir < 0 ? [...fs].reverse().find(x => x < f) : fs.find(x => x > f);
+  if (nf == null) { toast(dir < 0 ? 'No keyframe before this one' : 'No keyframe after this one'); return; }
+  C().layer = li; setFrame(nf);
+  const t2 = fpTarget(); if (t2) { sel = new Set([t2.el.id]); renderAll(); }
+}
+$('#fpgrid').addEventListener('click', ev => { const b = ev.target.closest('.fpk'); if (b) fpPick(+b.dataset.f); });
+$('#fpgrid').addEventListener('dblclick', ev => { const b = ev.target.closest('.fpk'); if (!b) return; const t = fpTarget(); if (!t) return; enterInPlace(t.el, t.key); C().frame = +b.dataset.f; renderAll(); });
+$('#fpgrid').addEventListener('pointerover', ev => { const b = ev.target.closest('.fpk'); const f = b ? +b.dataset.f : null; if (f !== fp.hover) { fp.hover = f; fpRefresh(); } });
+$('#fpgrid').addEventListener('pointerleave', () => { fp.hover = null; fpRefresh(); });
+$('#fpslide').addEventListener('input', ev => { fp.live = true; fpPick(+ev.target.value - 1, true); });
+$('#fpslide').addEventListener('change', ev => { fp.live = false; fpPick(+ev.target.value - 1, false); });
+$('#fpsize').addEventListener('input', ev => { fp.size = +ev.target.value; $('#fpgrid').style.setProperty('--fps', fp.size + 'px'); saveFPopts(); });
+$('#fpfilter').addEventListener('change', ev => { fp.filter = ev.target.value; fp.sig = ''; saveFPopts(); fpRefresh(); });
+$('#fpauto').addEventListener('change', ev => { fp.auto = ev.target.checked; saveFPopts(); });
+$('#fpwin').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-fp]'); if (!b) return;
+  if (b.dataset.fp === 'close') closeFP();
+  else if (b.dataset.fp === 'pk') fpStepKey(-1);
+  else if (b.dataset.fp === 'nk') fpStepKey(1);
+  else if (b.dataset.fp === 'open') { const t = fpTarget(); if (!t) return; const f = fpShown(t); enterInPlace(t.el, t.key); C().frame = f; renderAll(); }
+});
+$('#fpwin').addEventListener('keydown', ev => {
+  if (ev.target.matches('input[type=range],select')) return;
+  const t = fpTarget(); if (!t) return;
+  const sym = P.symbols[(dispEl(t.el.id) || t.el).sym]; if (!sym) return;
+  const frames = fpFrames(sym), i = frames.indexOf(fpShown(t));
+  if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); ev.stopPropagation(); fpPick(frames[Math.min(frames.length - 1, i + 1)] ?? 0); }
+  else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); fpPick(frames[Math.max(0, i - 1)] ?? 0); }
+});
+makeDraggable($('#fpwin'), $('#fpbar'), 'fp');
+
+/* ---------- HTML panels from .zxp extensions (CEP), with a stand-in for Adobe's CSInterface ---------- */
+const panelWins = new Map();
+const TEXT_EXT = /\.(html?|js|mjs|css|json|jsfl|jsx|xml|txt|svg|csv|md)$/i;
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', webp: 'image/webp', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp3: 'audio/mpeg', wav: 'audio/wav' };
+function normPath(base, rel) {
+  rel = decodeURIComponent(String(rel).split(/[?#]/)[0]).replace(/\\/g, '/');
+  const parts = (rel.startsWith('/') ? [] : base.split('/').filter(Boolean)).concat(rel.split('/')), out = [];
+  for (const p of parts) { if (!p || p === '.') continue; if (p === '..') out.pop(); else out.push(p); }
+  return out.join('/');
+}
+const isLocalRef = u => u && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(u.trim());
+const dirOf = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '';
+function fileURL(F, p) { const f = F[p]; if (!f) return null; if (f.t === 'data') return f.v; const ext = (p.split('.').pop() || '').toLowerCase(); return 'data:' + (MIME[ext] || 'text/plain') + ';charset=utf-8,' + encodeURIComponent(f.v); }
+function cssFix(F, css, dir, depth = 0) {
+  css = css.replace(/@import\s+(?:url\()?\s*['"]?([^'")\s;]+)['"]?\s*\)?\s*;/gi, (m, u) => { if (!isLocalRef(u) || depth > 3) return m; const p = normPath(dir, u), f = F[p]; return f && f.t === 'text' ? cssFix(F, f.v, dirOf(p), depth + 1) : ''; });
+  return css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (m, q, u) => { if (!isLocalRef(u)) return m; const d = fileURL(F, normPath(dir, u)); return d ? `url("${d}")` : m; });
+}
+function cepShim(cfg) {
+  const pending = new Map(), listeners = {}; let seq = 0;
+  const post = m => parent.postMessage(Object.assign({ __lw: 1 }, m), '*');
+  const deliver = (type, data) => { (listeners[type] || []).slice().forEach(l => { try { l.fn.call(l.obj || null, { type, data: data || '', scope: 'APPLICATION', appId: 'FLPR', extensionId: cfg.id }); } catch (e) { console.error(e); } }); };
+  window.addEventListener('message', ev => {
+    const d = ev.data || {}; if (d.__lw !== 1) return;
+    if (d.type === 'result') { const cb = pending.get(d.id); pending.delete(d.id); if (cb) { try { cb(d.result); } catch (e) { console.error(e); } } }
+    if (d.type === 'event') deliver(d.event, d.data);
+  });
+  const col = (r, g, b) => ({ antialiasLevel: 0, type: 1, color: { red: r, green: g, blue: b, alpha: 255 } });
+  const host = { appName: 'FLPR', appVersion: '24.0.0', appLocale: 'en_US', appUILocale: 'en_US', appId: 'FLPR', isAppOnline: true,
+    appSkinInfo: { baseFontFamily: 'system-ui', baseFontSize: 12, appBarBackgroundColor: col(43, 47, 53), panelBackgroundColor: col(50, 50, 50), appBarBackgroundColorSRGB: col(43, 47, 53), panelBackgroundColorSRGB: col(50, 50, 50), systemHighlightColor: { red: 10, green: 132, blue: 255, alpha: 255 } } };
+  const root = '/Loopwerx/extensions/' + cfg.id;
+  const base = {
+    evalScript(script, cb) { const id = ++seq; if (typeof cb === 'function') pending.set(id, cb); post({ type: 'eval', id, script: String(script) }); },
+    getHostEnvironment: () => JSON.stringify(host), getSystemPath: t => (t === 'extension' || t === 'myDocuments' || !t) ? root : root,
+    getExtensionId: () => cfg.id, closeExtension: () => post({ type: 'close' }), requestOpenExtension: id => post({ type: 'open', ext: String(id) }),
+    getExtensions: () => JSON.stringify([{ id: cfg.id, name: cfg.name, basePath: root, mainPath: root + '/' + cfg.main, isAutoVisible: true, width: cfg.w, height: cfg.h, windowType: 'Panel' }]),
+    getNetworkPreferences: () => JSON.stringify({ isProxyEnabled: false }), initResourceBundle: () => JSON.stringify({}), dumpInstallationInfo: () => '',
+    getOSInformation: () => (navigator.platform || '').indexOf('Mac') === 0 ? 'Mac OS X 13.0.0' : 'Windows 10 64-bit',
+    openURLInDefaultBrowser: url => { post({ type: 'url', url: String(url) }); return JSON.stringify({ err: 0 }); },
+    addEventListener(type, fn, obj) { (listeners[type] = listeners[type] || []).push({ fn, obj }); },
+    removeEventListener(type, fn) { listeners[type] = (listeners[type] || []).filter(l => l.fn !== fn); },
+    dispatchEvent(ev) { try { const e = typeof ev === 'string' ? JSON.parse(ev) : ev; deliver(e.type, e.data); } catch (e) {} },
+    getScaleFactor: () => window.devicePixelRatio || 1, getMonitorScaleFactor: () => window.devicePixelRatio || 1, setScaleFactorChangedHandler() {},
+    getCurrentApiVersion: () => JSON.stringify({ major: 9, minor: 0, micro: 0 }), invokeSync: () => '', invokeAsync(n, a, cb) { if (typeof cb === 'function') cb(''); },
+    registerKeyEventsInterest() {}, setWindowTitle: t => post({ type: 'title', title: String(t) }), getWindowTitle: () => cfg.name, getCurrentImsUserId: () => '',
+    resizeContent: (w, h) => post({ type: 'resize', w, h }), setPanelFlyoutMenu() {}, updatePanelMenuItem: () => false, setContextMenu() {}, setContextMenuByJSON() {}, updateContextMenuItem() {}
+  };
+  for (const nm of ['localStorage', 'sessionStorage']) { let ok = false; try { ok = !!window[nm]; } catch (e) {} if (!ok) { const m = new Map(); const st = { getItem: k => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; try { Object.defineProperty(window, nm, { value: st, configurable: true }); } catch (e) {} } }
+  window.__adobe_cep__ = new Proxy(base, { get: (t, k) => (k in t ? t[k] : function () { return ''; }) });
+  const rel = p => { p = String(p).replace(/\\/g, '/').replace(/^file:\/\//, ''); const i = p.indexOf(root); return i >= 0 ? p.slice(i + root.length + 1) : null; };
+  const fs = { NO_ERROR: 0, ERR_UNKNOWN: 1, ERR_INVALID_PARAMS: 2, ERR_NOT_FOUND: 3, ERR_CANT_READ: 4, ERR_UNSUPPORTED_ENCODING: 5, ERR_CANT_WRITE: 6, ERR_OUT_OF_SPACE: 7, ERR_NOT_FILE: 8, ERR_NOT_DIRECTORY: 9, ERR_FILE_EXISTS: 10,
+    readFile: p => { const r = rel(p); return r != null && r in cfg.files ? { err: 0, data: cfg.files[r] } : { err: 3, data: '' }; },
+    stat: p => { const r = rel(p); return r != null && r in cfg.files ? { err: 0, data: { isFile: () => true, isDirectory: () => false, mtime: new Date() } } : { err: 3 }; },
+    readdir: () => ({ err: 3, data: [] }), writeFile: () => ({ err: 6 }), makedir: () => ({ err: 6 }), rename: () => ({ err: 6 }), deleteFile: () => ({ err: 6 }), chmod: () => ({ err: 6 }),
+    showOpenDialog: () => ({ err: 1, data: [] }), showOpenDialogEx: () => ({ err: 1, data: [] }), showSaveDialogEx: () => ({ err: 1, data: '' }) };
+  window.cep = window.cep || { fs, encoding: { UTF8: 'UTF-8', Base64: 'Base64' }, util: { openURLInDefaultBrowser: base.openURLInDefaultBrowser, registerExtensionUnloadCallback() {} }, process: { createProcess: () => ({ err: 1 }), isRunning: () => ({ err: 0, data: false }) } };
+  const ofetch = window.fetch && window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const u = typeof input === 'string' ? input : input && input.url;
+    if (u && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(u)) {
+      const parts = (cfg.dir + u.split(/[?#]/)[0]).split('/'), out = []; for (const p of parts) { if (!p || p === '.') continue; if (p === '..') out.pop(); else out.push(p); }
+      const k = out.join('/'); return Promise.resolve(k in cfg.files ? new Response(cfg.files[k], { status: 200 }) : new Response('', { status: 404, statusText: 'Not found' }));
+    }
+    return ofetch(input, init);
+  };
+}
+function buildPanelDoc(ext, pn) {
+  const F = ext.files || {}, main = normPath('', pn.main), dir = dirOf(main), html = F[main] && F[main].t === 'text' ? F[main].v : null;
+  if (html == null) throw new Error(`its page (${pn.main}) is missing from the package`);
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const fixJS = t => t.replace(/<\/script/gi, '<\\/script');
+  for (const sc of [...doc.querySelectorAll('script[src]')]) {
+    const src = sc.getAttribute('src'); if (!isLocalRef(src)) continue;
+    const p = normPath(dir, src), f = F[p], n = doc.createElement('script');
+    for (const a of sc.attributes) if (a.name !== 'src' && a.name !== 'defer' && a.name !== 'async') n.setAttribute(a.name, a.value);
+    n.textContent = f && f.t === 'text' ? fixJS(f.v) : `console.warn(${JSON.stringify('Loopwerx: missing ' + p)})`; sc.replaceWith(n);
+  }
+  for (const ln of [...doc.querySelectorAll('link[href]')]) {
+    const href = ln.getAttribute('href'), rel = (ln.getAttribute('rel') || '').toLowerCase(); if (!isLocalRef(href)) continue;
+    const p = normPath(dir, href), f = F[p];
+    if (rel.includes('stylesheet')) { const st = doc.createElement('style'); st.textContent = f && f.t === 'text' ? cssFix(F, f.v, dirOf(p)) : ''; ln.replaceWith(st); }
+    else { const d = fileURL(F, p); if (d) ln.setAttribute('href', d); }
+  }
+  for (const st of doc.querySelectorAll('style')) st.textContent = cssFix(F, st.textContent, dir);
+  for (const el of doc.querySelectorAll('[src]:not(script)')) { const v = el.getAttribute('src'); if (isLocalRef(v)) { const d = fileURL(F, normPath(dir, v)); if (d) el.setAttribute('src', d); } }
+  for (const el of doc.querySelectorAll('[style]')) el.setAttribute('style', cssFix(F, el.getAttribute('style'), dir));
+  for (const el of doc.querySelectorAll('image[href], use[href]')) { const v = el.getAttribute('href'); if (isLocalRef(v)) { const d = fileURL(F, normPath(dir, v)); if (d) el.setAttribute('href', d); } }
+  const files = {}; for (const [p, f] of Object.entries(F)) if (f.t === 'text' && !/\.(html?)$/i.test(p) && f.v.length < 400000) files[p] = f.v;
+  const cfg = { id: pn.id, name: pn.name, main, dir, w: pn.w, h: pn.h, files };
+  const shim = doc.createElement('script'); shim.textContent = fixJS(`(${cepShim.toString()})(${JSON.stringify(cfg)});`);
+  (doc.head || doc.documentElement).insertBefore(shim, (doc.head || doc.documentElement).firstChild);
+  return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+}
+function openPanel(extId, panelId) {
+  const ext = extensions.find(x => x.id === extId), pn = ext && (ext.panels || []).find(p => p.id === panelId); if (!pn) return;
+  const key = extId + '|' + panelId, open = panelWins.get(key);
+  if (open) { open.win.style.zIndex = 41; return; }
+  let html; try { html = buildPanelDoc(ext, pn); } catch (e) { toast(`${pn.name} could not open: ${e.message}`); return; }
+  const win = document.createElement('div'); win.className = 'fwin pwin'; win.setAttribute('role', 'dialog');
+  const n = panelWins.size; Object.assign(win.style, { left: (120 + n * 30) + 'px', top: (90 + n * 30) + 'px', width: Math.min(innerWidth - 40, (pn.w || 320)) + 'px', height: Math.min(innerHeight - 40, (pn.h || 420) + 37) + 'px' });
+  win.innerHTML = `<div class="fwbar"><b></b><span class="hint">${esc(ext.name)}</span><button type="button" data-pw="log" title="Messages from this panel's scripts">Log</button><button type="button" data-pw="reload" title="Reload the panel" aria-label="Reload">↻</button><button type="button" data-pw="close" aria-label="Close">✕</button></div>`;
+  win.querySelector('b').textContent = pn.name;
+  const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups'); fr.title = pn.name; fr.srcdoc = html; win.appendChild(fr);
+  document.body.appendChild(win);
+  const pw = { key, ext, panel: pn, win, iframe: fr, log: [], title: win.querySelector('b') };
+  panelWins.set(key, pw); makeDraggable(win, win.querySelector('.fwbar'), 'panel-' + pn.id);
+  win.addEventListener('pointerdown', () => { for (const o of panelWins.values()) o.win.style.zIndex = 40; win.style.zIndex = 41; }, true);
+  win.querySelector('.fwbar').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-pw]'); if (!b) return;
+    if (b.dataset.pw === 'close') closePanel(pw);
+    else if (b.dataset.pw === 'reload') { try { fr.srcdoc = buildPanelDoc(ext, pn); } catch (e) {} }
+    else showOutput(pn.name, pw.log.slice(-300), [], '');
+  });
+}
+function closePanel(pw) { pw.win.remove(); panelWins.delete(pw.key); }
+let cepQ = Promise.resolve();
+function cepEval(pw, script) { const p = cepQ.then(() => cepRun(pw, script)); cepQ = p.catch(() => {}); return p; }
+async function cepRun(pw, script) {
+  const ext = pw.ext, pn = pw.panel, sp = pn.script && ext.files[normPath('', pn.script)], pre = sp && sp.t === 'text' ? sp.v : '';
+  let r = await jsflCore(`${pre}\n;return (\n${script}\n);`, ext);
+  if (r.syntax) { const cut = lastStatementCut(script); if (cut > 0 && script.slice(cut).trim()) r = await jsflCore(`${pre}\n;${script.slice(0, cut)}\nreturn (\n${script.slice(cut)}\n);`, ext); }
+  if (r.syntax) r = await jsflCore(`${pre}\n;${script}`, ext);
+  if (r.syntax) r = await jsflCore(script, ext, true);
+  if (r.syntax || r.error) { pw.log.push('Error: ' + (r.error || r.syntax) + '  in: ' + script.slice(0, 200)); return 'EvalScript error.'; }
+  if (r.out && r.out.length) pw.log.push(...r.out);
+  for (const a of r.alerts || []) toast(`${pn.name}: ${a}`);
+  applyJSFL(r, true);
+  return r.ret;
+}
+/* where the last top-level statement starts, so "a = 1; b" can hand back b, as ExtendScript does */
+function lastStatementCut(src) {
+  let depth = 0, q = null, cut = -1;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'" || c === '`') q = c;
+    else if (c === '/' && src[i + 1] === '/') { const j = src.indexOf('\n', i); if (j < 0) break; i = j; }
+    else if ('([{'.includes(c)) depth++; else if (')]}'.includes(c)) depth--;
+    else if ((c === ';' || c === '\n') && depth === 0 && src.slice(i + 1).trim()) cut = i + 1;
+  }
+  return cut;
+}
+/* run JSFL quietly and hand back what it returned: used by panels */
+function jsflCore(src, ext, noFiles) {
+  return new Promise(resolve => {
+    const symBoxes = {}; for (const id of Object.keys(P.symbols)) { const b = symRawBox(id); if (b) symBoxes[id] = b; }
+    const files = !noFiles && ext ? Object.entries(ext.files || {}).filter(([p, f]) => /\.jsfl$/i.test(p) && f.t === 'text').map(([p, f]) => {
+      const names = [...new Set([...f.v.matchAll(/(?:^|[\s;{}])function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]))];
+      return `${JSON.stringify(p)}: function (fl, an, FLfile, alert, confirm, prompt) {\n${f.v}\n;return {${names.map(n => `${n}: typeof ${n} === 'function' ? ${n} : undefined`).join(', ')}};\n}`;
+    }).join(',\n') : '';
+    const code = `(${jsflRuntime.toString()})();\nself.__files = {${files}};\nself.__jsfl = function (fl, an, FLfile, alert, confirm, prompt, __doc) {\n${src}\n};`;
+    let url; try { url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); } catch (e) { return resolve({ error: 'could not start' }); }
+    const w = new Worker(url), sent = { sym: C().sym || null, frame: C().frame, layer: C().layer, sel: [...sel].join(',') };
+    const done = v => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); resolve(v); };
+    const timer = setTimeout(() => done({ error: 'took longer than 20 seconds' }), 20000);
+    w.onerror = ev => { ev.preventDefault(); const m = ev.message || 'error'; done(/syntax|unexpected|invalid or unexpected|missing/i.test(m) ? { syntax: m } : { error: m }); };
+    w.onmessage = ev => done(Object.assign({}, ev.data, { sent }));
+    w.postMessage({ P: JSON.parse(JSON.stringify(P)), cur: { sym: C().sym || null, frame: C().frame, layer: C().layer }, sel: [...sel], symBoxes, fill: toolNoFill ? null : toolFill, stroke: toolStroke, sw: toolW });
+  });
+}
+function applyJSFL(r, quiet) {
+  if (!r || !r.P) return false;
+  const before = JSON.stringify(P), after = JSON.stringify(r.P), moved = !quiet || !r.sent || (r.cur.sym || null) !== r.sent.sym || (r.cur.frame | 0) !== r.sent.frame || (r.cur.layer | 0) !== r.sent.layer || (r.sel || []).join(',') !== r.sent.sel;
+  if (after !== before) {
+    P = r.P;
+    if ((r.cur.sym || null) !== (C().sym || null)) { if (!r.cur.sym || !P.symbols[r.cur.sym]) ctx = [ctx[0]]; else ctx = [ctx[0], { sym: r.cur.sym, frame: 0, layer: 0, inPlace: false, xf: `translate(${P.w / 2} ${P.h / 2})` }]; }
+    C().frame = Math.max(0, r.cur.frame | 0); C().layer = r.cur.layer | 0; fixCtx(); sel = new Set(r.sel || []); commit(); return true;
+  }
+  if (moved) { C().frame = Math.max(0, r.cur.frame | 0); C().layer = r.cur.layer | 0; fixCtx(); sel = new Set(r.sel || []); renderAll(); }
+  return false;
+}
+window.addEventListener('message', ev => {
+  const d = ev.data; if (!d || d.__lw !== 1) return;
+  const pw = [...panelWins.values()].find(x => x.iframe.contentWindow === ev.source); if (!pw) return;
+  if (d.type === 'eval') cepEval(pw, d.script).then(result => { try { ev.source.postMessage({ __lw: 1, type: 'result', id: d.id, result: result == null ? '' : String(result) }, '*'); } catch (e) {} });
+  else if (d.type === 'close') closePanel(pw);
+  else if (d.type === 'url') { if (/^https?:/i.test(d.url)) window.open(d.url, '_blank', 'noopener'); }
+  else if (d.type === 'title') pw.title.textContent = d.title;
+  else if (d.type === 'resize' && d.w > 50 && d.h > 50) { pw.win.style.width = Math.min(innerWidth - 20, d.w) + 'px'; pw.win.style.height = Math.min(innerHeight - 20, d.h + 37) + 'px'; }
+  else if (d.type === 'open') { for (const x of extensions) for (const p of x.panels || []) if (p.id === d.ext) openPanel(x.id, p.id); }
+});
+/* tell open panels when the selection, the frame or the document changes, as Animate does */
+let panelSig = { sel: '', tl: '', doc: -1 };
+setInterval(() => {
+  if (!panelWins.size) return;
+  const s1 = [...sel].join(','), s2 = `${C().sym || ''}|${C().frame}|${C().layer}`, s3 = docVer * 1000 + hi, evs = [];
+  if (s1 !== panelSig.sel) evs.push('com.adobe.events.flash.selectionChanged');
+  if (s2 !== panelSig.tl) evs.push('com.adobe.events.flash.timelineChanged');
+  if (s3 !== panelSig.doc) evs.push('com.adobe.events.flash.documentChanged');
+  panelSig = { sel: s1, tl: s2, doc: s3 };
+  for (const pw of panelWins.values()) for (const event of evs) { try { pw.iframe.contentWindow.postMessage({ __lw: 1, type: 'event', event }, '*'); } catch (e) {} }
+}, 300);
+
+/* ---------- timeline zoom: 1 and 2 zoom whichever area you last clicked in ---------- */
+function tlZoom(dir, anchorX) {
+  const i = TL_ZOOMS.indexOf(CW), ni = clamp((i < 0 ? 5 : i) + dir, 0, TL_ZOOMS.length - 1); if (TL_ZOOMS[ni] === CW) return;
+  const L = lw(), ax = anchorX != null ? anchorX : (L + C().frame * CW + CW / 2 - tlscroll.scrollLeft), fAt = (tlscroll.scrollLeft + ax - L) / CW;
+  CW = TL_ZOOMS[ni]; document.documentElement.style.setProperty('--cw', CW + 'px'); renderTimeline();
+  tlscroll.scrollLeft = Math.max(0, L + fAt * CW - ax);
+  $('#fcount').textContent = `Timeline zoom ${Math.round(CW / 16 * 100)}%`;
+  try { localStorage.setItem('loopwerx-tlzoom', CW); } catch (e) {}
+}
+try { const z = +localStorage.getItem('loopwerx-tlzoom'); if (TL_ZOOMS.includes(z) && z !== CW) { CW = z; document.documentElement.style.setProperty('--cw', CW + 'px'); renderTimeline(); } } catch (e) {}
+$('#tl').addEventListener('pointerdown', () => { focusZone = 'tl'; }, true);
+$('#stagewrap').addEventListener('pointerdown', () => { focusZone = 'stage'; }, true);
+tlscroll.addEventListener('wheel', ev => { if (!(ev.ctrlKey || ev.metaKey || ev.altKey)) return; ev.preventDefault(); tlZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - tlscroll.getBoundingClientRect().left); }, { passive: false });
+
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', ev => {
   if (!$('#modal').hidden || !$('#xmodal').hidden || !$('#omodal').hidden || !$('#outmodal').hidden || !$('#psdmodal').hidden || !$('#splitwin').hidden) return;
@@ -5167,6 +5851,7 @@ document.addEventListener('keydown', ev => {
     case 'v': case 'V': setTool('select'); break;
     case 'b': case 'B': setTool('brush'); break;
     case 'y': case 'Y': setTool('pencil'); break;
+    case 'f': case 'F': if ($('#fpwin').hidden) openFP(); else closeFP(); break;
     case 'p': case 'P': setTool('paint'); break;
     case '[': if (tool === 'brush') { vbrush.size = Math.max(1, Math.round(vbrush.size / 1.15)); saveVB(); renderProps(); toast('Brush size ' + vbrush.size); } else if (tool === 'paint') { paint.size = Math.max(1, Math.round(paint.size / 1.15)); renderProps(); toast('Paint size ' + paint.size); } break;
     case ']': if (tool === 'brush') { vbrush.size = Math.min(200, Math.round(vbrush.size * 1.15 + 1)); saveVB(); renderProps(); toast('Brush size ' + vbrush.size); } else if (tool === 'paint') { paint.size = Math.min(400, Math.round(paint.size * 1.15 + 1)); renderProps(); toast('Paint size ' + paint.size); } break;
@@ -5175,6 +5860,7 @@ document.addEventListener('keydown', ev => {
     case 'k': case 'K': setTool('bucket'); break;
     case 'l': case 'L': setTool('lasso'); break;
     case 'w': case 'W': setTool('lattice'); break;
+    case 'q': case 'Q': setTool('transform'); break;
     case 'a': case 'A': setTool('subsel'); break;
     case 's': case 'S': setTool('ink'); break;
     case 'x': case 'X': setTool('bone'); break;
@@ -5186,8 +5872,8 @@ document.addEventListener('keydown', ev => {
     case 'F7': ev.preventDefault(); insertKey(true); break;
     case 'F8': ev.preventDefault(); convertToSymbol(); break;
     case 'Enter': ev.preventDefault(); togglePlay(); break;
-    case '2': zoomBy(1.25); break;
-    case '1': zoomBy(1 / 1.25); break;
+    case '2': if (focusZone === 'tl') tlZoom(1); else zoomBy(1.25); break;
+    case '1': if (focusZone === 'tl') tlZoom(-1); else zoomBy(1 / 1.25); break;
     case ',': setFrame(C().frame - 1); break;
     case 'Home': ev.preventDefault(); goFrame(0); break;
     case 'End': ev.preventDefault(); goFrame(tlLen(curTL()) - 1); break;
