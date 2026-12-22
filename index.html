@@ -1311,37 +1311,95 @@ function drawPrims(c, prims, a) {
   if (needLayer) popLayer(outer, c, 1);
 }
 
-/* ---------- brush: solid strokes that swell with pressure, like Flash's brush ---------- */
-const vbrush = { size: 12, press: true, min: 0.2, smooth: 35, taper: true };
-try { Object.assign(vbrush, JSON.parse(localStorage.getItem('loopwerx-vbrush') || '{}')); } catch (e) {}
-function saveVB() { try { localStorage.setItem('loopwerx-vbrush', JSON.stringify(vbrush)); } catch (e) {} }
-const vbRadius = p => Math.max(0.3, vbrush.size / 2 * (vbrush.press ? vbrush.min + (1 - vbrush.min) * p : 1));
-function vbTaper(S0, pen, end) {
-  if (!vbrush.taper || pen || S0.length < 3) return S0;
-  const cum = [0]; for (let i = 1; i < S0.length; i++) cum.push(cum[i - 1] + Math.hypot(S0[i][0] - S0[i - 1][0], S0[i][1] - S0[i - 1][1]));
-  const tot = cum[cum.length - 1], T = Math.max(1, Math.min(vbrush.size * 2, tot / 3));
-  return S0.map((q, i) => { let k = clamp(cum[i] / T, 0, 1); if (end) k = Math.min(k, clamp((tot - cum[i]) / T, 0, 1)); return [q[0], q[1], q[2] * (0.2 + 0.8 * Math.sqrt(k))]; });
+/* ---------- brush: solid strokes that go thick and thin and taper to points ----------
+   Each stroke is recorded as raw samples (x, y, pressure, screen speed), resampled evenly, smoothed,
+   and given a width from pen pressure, speed and the tapers; the outline is a filled vector shape. */
+const vbrush = { size: 12, press: true, min: 0.08, smooth: 40, taper: true, tstart: 35, tend: 50, speed: 35, curve: 50 };
+try { const o = JSON.parse(localStorage.getItem('loopwerx-vbrush') || '{}'); if (o && o.v2) Object.assign(vbrush, o); else if (o && o.size) vbrush.size = o.size; } catch (e) {}
+function saveVB() { try { localStorage.setItem('loopwerx-vbrush', JSON.stringify(Object.assign({ v2: 1 }, vbrush))); } catch (e) {} }
+let penSeen = null;   // null until a stroke is drawn; then true or false
+/* pressure from a pen, or from a tablet that the browser reports as a mouse but that sends real pressure */
+function strokePressure(ev) {
+  const pr = ev.pressure;
+  if (ev.pointerType === 'pen' || ev.pointerType === 'touch' && pr > 0 && pr !== 1) return clamp(pr || 0, 0, 1);
+  if (pr > 0 && pr < 1 && Math.abs(pr - 0.5) > 1e-3) return pr;
+  return null;
 }
-function brushOutline(S0) {
-  const n = S0.length; if (!n) return [];
-  if (n === 1) { const o = [], c = S0[0]; for (let i = 0; i < 20; i++) { const t = i / 20 * Math.PI * 2; o.push([r2(c[0] + Math.cos(t) * c[2]), r2(c[1] + Math.sin(t) * c[2])]); } return o; }
+function brushStroke(S0, opts) {
+  opts = opts || {};
+  const size = Math.max(0.5, vbrush.size), R = size / 2, n0 = S0.length; if (!n0) return [];
+  const usePress = vbrush.press && S0.some(q => q[2] != null), g = Math.pow(2, (50 - (vbrush.curve ?? 50)) / 25);
+  /* 1. even spacing */
+  const sp = clamp(size * 0.1, 0.4, 3), P = [S0[0].slice()];
+  let carry = 0;
+  for (let i = 1; i < n0; i++) {
+    const a = S0[i - 1], b = S0[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!d) continue;
+    let t = sp - carry;
+    while (t <= d) { const u = t / d; P.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] == null ? null : lerp(a[2], b[2] ?? a[2], u), lerp(a[3] || 0, b[3] || 0, u)]); t += sp; }
+    carry = d - (t - sp);
+  }
+  const lastS = S0[n0 - 1], lp = P[P.length - 1]; if (Math.hypot(lastS[0] - lp[0], lastS[1] - lp[1]) > sp * 0.25) P.push(lastS.slice());
+  const n = P.length;
+  if (n < 3) {
+    const pr = usePress && P[0][2] != null ? vbrush.min + (1 - vbrush.min) * Math.pow(P[0][2], g) : 1, r = Math.max(0.3, R * 0.7 * pr), o = [];
+    for (let k = 0; k < 20; k++) { const t = k / 20 * Math.PI * 2; o.push([r2(P[0][0] + Math.cos(t) * r), r2(P[0][1] + Math.sin(t) * r)]); }
+    return o;
+  }
+  /* 2. smooth the path without moving its ends */
+  const passes = Math.round(clamp(vbrush.smooth / 100, 0, 1) * 6);
+  for (let k = 0; k < passes; k++) { const Q = P.map(q => q.slice()); for (let i = 1; i < n - 1; i++) { Q[i][0] = (P[i - 1][0] + 2 * P[i][0] + P[i + 1][0]) / 4; Q[i][1] = (P[i - 1][1] + 2 * P[i][1] + P[i + 1][1]) / 4; } for (let i = 1; i < n - 1; i++) { P[i][0] = Q[i][0]; P[i][1] = Q[i][1]; } }
+  /* 3. widths */
+  const L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const tot = L[n - 1], ease = x => x >= 1 ? 1 : Math.pow(Math.sin(clamp(x, 0, 1) * Math.PI / 2), 0.9);
+  const Ts = vbrush.taper && vbrush.tstart > 0 ? Math.min(tot * 0.45, size * (0.4 + vbrush.tstart / 100 * 8)) : 0;
+  const Te = vbrush.taper && vbrush.tend > 0 ? Math.min(tot * 0.45, size * (0.4 + vbrush.tend / 100 * 8)) : 0;
+  let r = P.map((q, i) => {
+    let w = 1;
+    if (usePress && q[2] != null) w *= vbrush.min + (1 - vbrush.min) * Math.pow(clamp(q[2], 0, 1), g);
+    if (vbrush.speed > 0) w *= 1 - (vbrush.speed / 100) * (1 - Math.max(vbrush.min, 0.15)) * clamp(((q[3] || 0) - 0.15) / 2.2, 0, 1);
+    if (Ts) w *= ease(L[i] / Ts);
+    if (Te) w *= ease((tot - L[i]) / Te);
+    return Math.max(0.06, R * w);
+  });
+  for (let k = 0; k < 2; k++) r = r.map((v, i) => i === 0 || i === n - 1 ? v : (r[i - 1] + 2 * v + r[i + 1]) / 4);
+  /* 4. outline: left side, rounded tip, right side back, rounded start; a tip with almost no width comes to a point */
   const Lf = [], Rt = [], N = [];
   for (let i = 0; i < n; i++) {
-    const a = S0[Math.max(0, i - 1)], b = S0[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, r = S0[i][2];
-    N.push(Math.atan2(ny, nx)); Lf.push([S0[i][0] + nx * r, S0[i][1] + ny * r]); Rt.push([S0[i][0] - nx * r, S0[i][1] - ny * r]);
+    const a = P[Math.max(0, i - 2)], b = P[Math.min(n - 1, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+    N.push(Math.atan2(ny, nx)); Lf.push([P[i][0] + nx * r[i], P[i][1] + ny * r[i]]); Rt.push([P[i][0] - nx * r[i], P[i][1] - ny * r[i]]);
   }
-  const cap = (c, a0) => { const o = []; for (let j = 1; j < 8; j++) { const t = a0 - j / 8 * Math.PI; o.push([c[0] + Math.cos(t) * c[2], c[1] + Math.sin(t) * c[2]]); } return o; };
-  return Lf.concat(cap(S0[n - 1], N[n - 1]), Rt.reverse(), cap(S0[0], N[0] + Math.PI)).map(q => [r2(q[0]), r2(q[1])]);
+  const cap = (c, rad, a0) => { const o = [], m = rad > 1 ? 8 : 3; for (let j = 1; j < m; j++) { const t = a0 - j / m * Math.PI; o.push([c[0] + Math.cos(t) * rad, c[1] + Math.sin(t) * rad]); } return o; };
+  return Lf.concat(cap(P[n - 1], r[n - 1], N[n - 1]), Rt.reverse(), cap(P[0], r[0], N[0] + Math.PI)).map(q => [r2(q[0]), r2(q[1])]);
+}
+/* a sample stroke for the Brush panel, so you can see the settings before drawing */
+function drawBrushPreview() {
+  const cv = $('#vbPrev'); if (!cv) return;
+  const W = cv.width, H = cv.height, c = cv.getContext('2d'); c.clearRect(0, 0, W, H);
+  const keep = vbrush.size; vbrush.size = Math.min(keep, 28);
+  const S0 = []; for (let i = 0; i <= 80; i++) { const u = i / 80; S0.push([16 + u * (W - 32), H / 2 + Math.sin(u * Math.PI * 2) * H * 0.22, Math.sin(u * Math.PI), u < 0.5 ? 0.3 : 1.6]); }
+  const o = brushStroke(S0); vbrush.size = keep;
+  c.fillStyle = toolNoFill ? toolStroke : toolFill; c.beginPath(); o.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill();
 }
 function vbrushSection() {
   if (playing) return '';
   if (tool === 'pencil') return `<div class="blk"><h2>Pencil</h2><p class="hint" style="margin:0">An even line in the stroke colour, at the width set on the left. The Shape button in the top bar picks ink (keeps your line), smooth (evens it) or straighten (makes lines, rectangles and ovals).</p></div>`;
   if (tool !== 'brush') return '';
-  const sl = (label, k, min, max, v, unit) => `<label for="vb-${k}">${label} <span class="hint" style="margin:0">${v}${unit}</span><input type="range" id="vb-${k}" data-vb="${k}" min="${min}" max="${max}" value="${v}"></label>`;
-  return `<div class="blk"><h2>Brush</h2><p class="hint" style="margin:0 0 6px">Solid vector strokes in the fill colour that thicken as you press, like Flash's brush. [ and ] change the size.</p>
-    ${sl('Size', 'size', 1, 200, vbrush.size, ' px')}${sl('Thinnest, at light pressure', 'min', 0, 100, Math.round(vbrush.min * 100), '%')}${sl('Smoothing', 'smooth', 0, 100, vbrush.smooth, '%')}
-    <label class="chk" for="vb-press"><input type="checkbox" id="vb-press" data-vb="press" ${vbrush.press ? 'checked' : ''}>Pen pressure changes the size</label>
-    <label class="chk" for="vb-taper"><input type="checkbox" id="vb-taper" data-vb="taper" ${vbrush.taper ? 'checked' : ''}>Taper the ends when drawing with a mouse</label></div>`;
+  const sl = (label, k, min, max, v, unit, tip) => `<label for="vb-${k}"${tip ? ` title="${tip}"` : ''}>${label} <span class="hint" style="margin:0">${v}${unit}</span><input type="range" id="vb-${k}" data-vb="${k}" min="${min}" max="${max}" value="${v}"></label>`;
+  const ps = penSeen === null ? 'Draw a stroke with your pen to check pressure.' : penSeen ? '<span style="color:#30d158">Pen pressure is coming through.</span>' : '<span style="color:#ffb340">No pen pressure on the last stroke.</span> A mouse or trackpad has none. With a tablet, check that its driver passes pressure to the browser (on Windows, turn on Windows Ink in the Wacom settings).';
+  setTimeout(drawBrushPreview, 0);
+  return `<div class="blk"><h2>Brush</h2>
+    <canvas id="vbPrev" width="236" height="64" style="width:100%;height:64px;background:#fff;border-radius:6px;border:1px solid var(--line);display:block;margin-bottom:8px" aria-label="Preview of a stroke with these settings"></canvas>
+    <p class="hint" style="margin:0 0 6px">${ps}</p>
+    ${sl('Size', 'size', 1, 200, vbrush.size, ' px')}
+    ${sl('Thinnest', 'min', 0, 100, Math.round(vbrush.min * 100), '%', 'How thin the line gets at the lightest pressure')}
+    ${sl('Pressure response', 'curve', 0, 100, vbrush.curve, '%', 'Higher gets thick with a lighter touch')}
+    ${sl('Speed thins the line', 'speed', 0, 100, vbrush.speed, '%', 'Fast strokes get thinner, like ink. Gives thick and thin lines with a mouse too.')}
+    ${sl('Taper at the start', 'tstart', 0, 100, vbrush.tstart, '%')}
+    ${sl('Taper at the end', 'tend', 0, 100, vbrush.tend, '%')}
+    ${sl('Smoothing', 'smooth', 0, 100, vbrush.smooth, '%')}
+    <label class="chk" for="vb-press"><input type="checkbox" id="vb-press" data-vb="press" ${vbrush.press ? 'checked' : ''}>Pen pressure changes the width</label>
+    <label class="chk" for="vb-taper"><input type="checkbox" id="vb-taper" data-vb="taper" ${vbrush.taper ? 'checked' : ''}>Taper the ends to a point</label>
+    <p class="hint" style="margin:4px 0 0">Solid vector strokes in the fill colour. [ and ] change the size.</p></div>`;
 }
 function densify(r, closed, step) {
   const o = [], n = r.length, segs = closed ? n : n - 1;
@@ -2257,7 +2315,7 @@ svg.addEventListener('pointerdown', ev => {
   key.els.splice(at, 0, e);
   if (brushMode !== 'selection' || tool === 'eraser') sel.clear();
   drag = { mode: 'draw', el: e, key, start: p, absClip };
-  if (tool === 'brush') { drag.mode = 'vbrush'; drag.pen = ev.pointerType === 'pen'; drag.S = [[0, 0, vbRadius(penPressure(ev))]]; drag.sm = [0, 0]; drag.smA = 1 - 0.85 * clamp(vbrush.smooth / 100, 0, 1); e.pts = brushOutline(drag.S); }
+  if (tool === 'brush') { drag.mode = 'vbrush'; const pr = strokePressure(ev); drag.press = pr != null && pr > 0; drag.S = [[0, 0, pr, 0]]; drag.lastC = [ev.clientX, ev.clientY, ev.timeStamp]; drag.v = 0; e.pts = brushStroke(drag.S); }
   if (e.type === 'dabs') { drag.mode = 'paint'; drag.last = { x: 0, y: 0, p: penPressure(ev) }; drag.carry = 0; drag.sm = { x: 0, y: 0, p: penPressure(ev) }; drag.smA = 1 - 0.85 * clamp((paint.smooth || 0) / 100, 0, 1); drag.raw = { x: 0, y: 0, p: penPressure(ev) }; liveDab = e; drawLive(); }
   setClip(e, absClip);
   renderStage(); renderTimeline();
@@ -2285,11 +2343,14 @@ svg.addEventListener('pointermove', ev => {
   if (drag.mode === 'vbrush') {
     const e = drag.el, evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]; let added = false;
     for (const ce of (evs.length ? evs : [ev])) {
-      const q = toLocal(editG, ce.clientX, ce.clientY), a = drag.smA; drag.sm = [drag.sm[0] + (q.x - e.x - drag.sm[0]) * a, drag.sm[1] + (q.y - e.y - drag.sm[1]) * a];
-      const last = drag.S[drag.S.length - 1];
-      if (Math.hypot(drag.sm[0] - last[0], drag.sm[1] - last[1]) > 1.2 / screenScale()) { drag.S.push([drag.sm[0], drag.sm[1], vbRadius(penPressure(ce))]); added = true; }
+      const q = toLocal(editG, ce.clientX, ce.clientY), x = q.x - e.x, y = q.y - e.y, last = drag.S[drag.S.length - 1];
+      const dt = Math.max(1, ce.timeStamp - drag.lastC[2]), ds = Math.hypot(ce.clientX - drag.lastC[0], ce.clientY - drag.lastC[1]);
+      drag.v = drag.v * 0.75 + (ds / dt) * 0.25;
+      if (Math.hypot(x - last[0], y - last[1]) < 0.6 / screenScale()) continue;
+      const pr = strokePressure(ce); if (pr != null && pr > 0) drag.press = true;
+      drag.S.push([x, y, pr, drag.v]); drag.lastC = [ce.clientX, ce.clientY, ce.timeStamp]; added = true;
     }
-    if (added) { e.pts = brushOutline(vbTaper(drag.S, drag.pen, false)); setClip(e, drag.absClip); renderStage(); }
+    if (added) { if (!drag.raf) drag.raf = requestAnimationFrame(() => { if (!drag || drag.mode !== 'vbrush') return; drag.raf = 0; drag.el.pts = brushStroke(drag.S); setClip(drag.el, drag.absClip); renderStage(); }); }
     return;
   }
   if (drag.mode === 'rigik' || drag.mode === 'rigrot' || drag.mode === 'rigmove' || drag.mode === 'rigadd') {
@@ -2427,7 +2488,7 @@ function endDrag(ev) {
     }
     marquee = null; renderAll();
   } else if (d.mode === 'vbrush') {
-    const e = d.el; e.pts = brushOutline(vbTaper(d.S, d.pen, true)); setClip(e, d.absClip); commit();
+    const e = d.el; if (d.raf) cancelAnimationFrame(d.raf); e.pts = brushStroke(d.S); setClip(e, d.absClip); const was = penSeen; penSeen = !!d.press; commit(); if (was !== penSeen) renderProps();
   } else if (d.mode === 'draw') {
     const e = d.el; let keep = true;
     if (e.type === 'rect') keep = e.w > 1 || e.h > 1;
@@ -2555,7 +2616,7 @@ function shapeStroke(e) {
   e.pts = sp.map(q => [r2(q[0]), r2(q[1])]); e.straight = true;
 }
 /* ---------- painting dabs ---------- */
-function penPressure(ev) { return ev.pointerType === 'pen' ? clamp(ev.pressure || 0.5, 0.02, 1) : 1; }
+function penPressure(ev) { const p = strokePressure(ev); return p == null ? 1 : clamp(p || 0.5, 0.02, 1); }
 function dabRadius(b, p) { return Math.max(0.3, (b.size || 10) * ((b.min ?? 1) + (1 - (b.min ?? 1)) * p) / 2); }
 function addDab(e, x, y, p) { e.pts.push(r2(x), r2(y), r2(dabRadius(e.b, p)), Math.round(clamp(p, 0, 1) * 255)); }
 function paintTo(d, x, y, p) {
@@ -3756,7 +3817,7 @@ props.addEventListener('input', ev => {
   if (t.dataset.wb) { wbrush[t.dataset.wb] = +t.value; saveWB(); const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + (t.dataset.wb === 'size' ? ' px' : '%'); if (wRing) wRing.setAttribute('r', wbrush.size / 2); return; }
   if (t.dataset.k === 'rsoft' && rbSel) { const L = curTL().layers[rbSel.li]; if (L && L.rig) { L.rig.soft = (+t.value) / 100; wHeatCache = null; const sp = t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + '%'; renderStage(); } return; }
   if (t.dataset.k === 'lalpha') { const L = curLayer(); if (L) { const a = clamp(Math.round(+t.value) / 100, 0, 1); if (a >= 1) delete L.alpha; else L.alpha = a; const sp = t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + '%'; renderStage(); } return; }
-  if (t.dataset.vb) { const k = t.dataset.vb; if (k === 'press' || k === 'taper') vbrush[k] = t.checked; else if (k === 'min') vbrush.min = (+t.value) / 100; else vbrush[k] = +t.value; saveVB(); const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp && t.type === 'range') sp.textContent = t.value + (k === 'size' ? ' px' : '%'); return; }
+  if (t.dataset.vb) { const k = t.dataset.vb; if (k === 'press' || k === 'taper') vbrush[k] = t.checked; else if (k === 'min') vbrush.min = (+t.value) / 100; else vbrush[k] = +t.value; saveVB(); const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp && t.type === 'range') sp.textContent = t.value + (k === 'size' ? ' px' : '%'); drawBrushPreview(); return; }
   if (t.dataset.pk) { const k = t.dataset.pk; if (k === 'soft' || k === 'erase') paint[k] = t.checked; else if (k === 'press') { paint.lv = t.checked ? 'pressure' : 'flow'; if (t.checked) { paint.opMin = paint.opMin ?? 0; paint.flMin = paint.flMin ?? 0; } } else if (k === 'minp') paint.min = (+t.value) / 100; else paint[k] = +t.value; const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp && t.type === 'range') sp.textContent = t.value + (k === 'size' ? ' px' : k === 'smooth' || k === 'gscale' ? '' : '%'); return; }
   if (t.type === 'range' && t.dataset.k) { const sp = t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + '%'; for (const it of editableItems()) applyProp(it.el, t.dataset.k, t.value); renderStage(); return; } if (t.type !== 'color') return;
   const k = t.dataset.k; if (k === 'bg') { P.bg = t.value; renderStage(); return; }
@@ -4815,8 +4876,14 @@ const MENUS = {
 const menubar = $('#menubar');
 
 /* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
-const APP_VERSION = '0.12.1', APP_BUILD = '2026-12-22';
+const APP_VERSION = '0.13.0', APP_BUILD = '2026-12-22';
 const CHANGES = [
+  { v: '0.13.0', d: '2026-12-22', items: [
+    'New brush engine: strokes taper to sharp points at both ends, with separate start and end taper controls.',
+    'Thick and thin lines from pen pressure, with a pressure response setting, and from speed: fast strokes thin out, so a mouse gets thick and thin lines too.',
+    'The Brush panel shows a live sample stroke and tells you whether your pen is sending pressure.',
+    'Tablets that the browser reports as a mouse but that send real pressure now work with the brushes.'
+  ] },
   { v: '0.12.1', d: '2026-12-22', items: [
     'Clicking a layer selects all its art on the stage at the current frame; Shift-click more layers to add theirs. Turn it off under Edit > Clicking a layer selects its art.'
   ] },

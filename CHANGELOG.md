@@ -2,6 +2,13 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.13.0 (2026-12-22)
+
+- New brush engine: strokes taper to sharp points at both ends, with separate start and end taper controls.
+- Thick and thin lines from pen pressure, with a pressure response setting, and from speed: fast strokes thin out, so a mouse gets thick and thin lines too.
+- The Brush panel shows a live sample stroke and tells you whether your pen is sending pressure.
+- Tablets that the browser reports as a mouse but that send real pressure now work with the brushes.
+
 ## 0.12.1 (2026-12-22)
 
 - Clicking a layer selects all its art on the stage at the current frame; Shift-click more layers to add theirs. Turn it off under Edit > Clicking a layer selects its art.
