@@ -3016,10 +3016,10 @@ tlscroll.addEventListener('pointerdown', ev => {
     if (ev.shiftKey) {
       if (!layerSel.size) layerSel.add(C().layer);
       if (layerSel.has(li) && layerSel.size > 1) layerSel.delete(li); else layerSel.add(li);
-      C().layer = li; sel.clear(); renderTimeline(); renderStage(); renderProps(); return;
+      C().layer = li; selectLayerArt([...layerSel]); renderTimeline(); renderStage(); renderProps(); return;
     }
     layerSel = new Set();
-    if (C().layer !== li) { C().layer = li; sel.clear(); renderTimeline(); renderStage(); renderProps(); } else { renderTimeline(); renderProps(); }
+    C().layer = li; selectLayerArt([li]); renderTimeline(); renderStage(); renderProps();
     layerDrag = { li, y0: ev.clientY, on: false }; tlscroll.setPointerCapture(ev.pointerId);
     return;
   }
@@ -4438,6 +4438,15 @@ function objName(e) {
   return { rect: 'Rectangle', ellipse: 'Oval', path: e.fill && !e.stroke ? 'Brush' : 'Stroke', fill: 'Fill', dabs: 'Paint', erase: 'Erase' }[e.type] || 'Shape';
 }
 function uniqueLayerName(tl, base) { const used = new Set(tl.layers.map(l => l.name)); if (!used.has(base)) return base; let n = 2; while (used.has(`${base} ${n}`)) n++; return `${base} ${n}`; }
+/* clicking a layer selects everything on it at this frame, as in Flash */
+let layerClickSelects = true;
+try { layerClickSelects = localStorage.getItem('loopwerx-layersel') !== '0'; } catch (e) {}
+function selectLayerArt(lis) {
+  sel = new Set(); selPart.clear(); clipSel = new Set(); rbSel = null;
+  if (!layerClickSelects) return;
+  const tl = curTL(), f = C().frame;
+  for (const li of lis) { const l = tl.layers[li]; if (!l || !l.visible || l.locked || l.type === 'guide') continue; const k = keyAt(l, f); if (k) for (const e of k.els) sel.add(e.id); }
+}
 function distributeToLayers() {
   splitParts();
   const items = editableItems(); if (!items.length) return toast('Select the objects to put on their own layers first');
@@ -4750,7 +4759,8 @@ const MENUS = {
     { label: 'Delete', key: 'Del', run: deleteSel, disabled: !sel.size }, '-',
     { label: 'Select all', key: 'Ctrl+A', run: selectAll },
     { label: 'Deselect all', key: 'Esc', run: () => { sel.clear(); selPart.clear(); renderAll(); }, disabled: !sel.size },
-    { label: 'One click selects fill or stroke', checked: partClick, run: togglePartClick }, '-',
+    { label: 'One click selects fill or stroke', checked: partClick, run: togglePartClick },
+    { label: 'Clicking a layer selects its art', checked: layerClickSelects, run: () => { layerClickSelects = !layerClickSelects; try { localStorage.setItem('loopwerx-layersel', layerClickSelects ? '1' : '0'); } catch (e) {} toast(layerClickSelects ? 'Clicking a layer selects everything on it' : 'Clicking a layer only makes it the current layer'); } }, '-',
     { label: 'Copy keyframe', run: copyFrames },
     { label: 'Paste keyframe', run: pasteFrames, disabled: !frameClip },
   ],
@@ -4805,8 +4815,11 @@ const MENUS = {
 const menubar = $('#menubar');
 
 /* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
-const APP_VERSION = '0.12.0', APP_BUILD = '2026-12-22';
+const APP_VERSION = '0.12.1', APP_BUILD = '2026-12-22';
 const CHANGES = [
+  { v: '0.12.1', d: '2026-12-22', items: [
+    'Clicking a layer selects all its art on the stage at the current frame; Shift-click more layers to add theirs. Turn it off under Edit > Clicking a layer selects its art.'
+  ] },
   { v: '0.12.0', d: '2026-12-22', items: [
     'Distribute to layers (Ctrl+Shift+D, or Modify menu, or right-click): each selected object gets a layer named after it, such as its symbol name, and takes its animation with it. An emptied layer is removed.',
     'Converting to symbol renames a plain "Layer 3" style layer to the symbol name when the symbol is all it holds.',

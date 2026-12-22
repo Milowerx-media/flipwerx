@@ -2,6 +2,10 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.12.1 (2026-12-22)
+
+- Clicking a layer selects all its art on the stage at the current frame; Shift-click more layers to add theirs. Turn it off under Edit > Clicking a layer selects its art.
+
 ## 0.12.0 (2026-12-22)
 
 - Distribute to layers (Ctrl+Shift+D, Modify menu, or right-click): each selected object gets a layer named after it, such as its symbol name, and takes its animation with it. A layer left empty is removed.
