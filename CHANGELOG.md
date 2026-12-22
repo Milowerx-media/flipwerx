@@ -2,6 +2,10 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.13.1 (2026-12-22)
+
+- Inside a symbol, the stage and everything around the symbol are greyed out, the stage gets an orange frame and the Editing badge turns orange. Turn the grey off under View.
+
 ## 0.13.0 (2026-12-22)
 
 - New brush engine: strokes taper to sharp points at both ends, with separate start and end taper controls.

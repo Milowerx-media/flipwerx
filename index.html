@@ -105,6 +105,10 @@ label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12
 #stage.draw{cursor:crosshair}
 #stage.pan{cursor:grab}
 .dim{opacity:.35}
+.symwash{fill:#3a3f46;fill-opacity:.62}
+#stagewrap.insym{box-shadow:inset 0 0 0 3px #ff9f0a}
+#stagewrap.insym #ctxbadge{background:#ff9f0a;color:#1c1c1e;border-color:#ff9f0a}
+#stagewrap.insym #ctxbadge b{color:#1c1c1e}
 .overlay .selbox{fill:none;stroke:var(--sel);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .overlay .marq{fill:rgba(95,176,255,.08);stroke:var(--sel);stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 .overlay .reg{stroke:#fff;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke;mix-blend-mode:difference}
@@ -2010,6 +2014,8 @@ function vbox() {
   return [P.w / 2 + panX - vw / 2, P.h / 2 + panY - vh / 2, vw, vh];
 }
 function chainG(parent, entries) { let g = parent; for (const c of entries) { const n = S('g', { transform: c.xf }); g.appendChild(n); g = n; } return g; }
+let symGrey = true;
+try { symGrey = localStorage.getItem('loopwerx-symgrey') !== '0'; } catch (e) {}
 function renderStage() {
   const world = $('#world'); world.replaceChildren();
   svg.setAttribute('viewBox', vbox().join(' '));
@@ -2023,6 +2029,9 @@ function renderStage() {
     dim.appendChild(renderTL(tlOf(p.sym), p.frame, { hide: c.inst }));
     pg.appendChild(dim);
   }
+  /* inside a symbol: grey out everything behind it so it's obvious you're not on the main stage */
+  if (n > 1 && symGrey) { const v = vbox(); world.appendChild(S('rect', { class: 'symwash', x: v[0], y: v[1], width: v[2], height: v[3], 'pointer-events': 'none' })); }
+  $('#stagewrap').classList.toggle('insym', n > 1);
   editG = chainG(world, ctx.slice(1));
   const tl = curTL(), len = tlLen(tl);
   if (onion && !playing) {
@@ -4829,6 +4838,7 @@ const MENUS = {
     { label: 'Zoom in', key: '2', run: () => zoomBy(1.25) },
     { label: 'Zoom out', key: '1', run: () => zoomBy(1 / 1.25) },
     { label: 'Fit stage in window', run: () => $('#zFit').click() },
+    { label: 'Grey out the stage inside symbols', checked: symGrey, run: () => { symGrey = !symGrey; try { localStorage.setItem('loopwerx-symgrey', symGrey ? '1' : '0'); } catch (e) {} renderStage(); } },
     { label: 'Zoom timeline in', key: '2 in timeline', run: () => tlZoom(1) },
     { label: 'Zoom timeline out', key: '1 in timeline', run: () => tlZoom(-1) }, '-',
     { label: 'Frame Picker', key: 'F', checked: !$('#fpwin').hidden, run: () => $('#fpwin').hidden ? openFP() : closeFP() },
@@ -4876,8 +4886,11 @@ const MENUS = {
 const menubar = $('#menubar');
 
 /* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
-const APP_VERSION = '0.13.0', APP_BUILD = '2026-12-22';
+const APP_VERSION = '0.13.1', APP_BUILD = '2026-12-22';
 const CHANGES = [
+  { v: '0.13.1', d: '2026-12-22', items: [
+    'Inside a symbol, the stage and everything around the symbol are greyed out, the stage gets an orange frame and the Editing badge turns orange. Turn the grey off under View.'
+  ] },
   { v: '0.13.0', d: '2026-12-22', items: [
     'New brush engine: strokes taper to sharp points at both ends, with separate start and end taper controls.',
     'Thick and thin lines from pen pressure, with a pressure response setting, and from speed: fast strokes thin out, so a mouse gets thick and thin lines too.',
