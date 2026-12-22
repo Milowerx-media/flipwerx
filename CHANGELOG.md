@@ -2,6 +2,12 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.11.1 (2026-12-22)
+
+- Undo and redo keys work again after you have used a slider, colour or number box in a panel.
+- Large Undo and Redo buttons under Width in the toolbar.
+- New toolbar icons.
+
 ## 0.11.0 (2026-12-22)
 
 - Layer opacity: a slider in the Layer panel, or right-click a layer and choose Layer opacity. The timeline shows the percentage next to the layer name, and exports use it too.
