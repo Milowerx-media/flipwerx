@@ -2,6 +2,12 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.12.0 (2026-12-22)
+
+- Distribute to layers (Ctrl+Shift+D, Modify menu, or right-click): each selected object gets a layer named after it, such as its symbol name, and takes its animation with it. A layer left empty is removed.
+- Converting to symbol renames a plain "Layer 3" style layer to the symbol's name when the symbol is all it holds.
+- Hold Option (Alt) and drag to drag out a copy, with the Selection or Transform tool.
+
 ## 0.11.1 (2026-12-22)
 
 - Undo and redo keys work again after you have used a slider, colour or number box in a panel.

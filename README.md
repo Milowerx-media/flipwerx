@@ -89,6 +89,7 @@ Loopwerx opens with a small example: a face whose mouth is a symbol, with the mo
 | F | Frame Picker window | 1 / 2 in the timeline | Zoom the timeline out / in |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo | Ctrl+C / X / V | Copy / cut / paste |
 | Ctrl+D | Duplicate | Ctrl+Shift+V | Paste in place |
+| Ctrl+Shift+D | Distribute to layers | Option/Alt+drag | Drag out a copy |
 | Ctrl+A | Select all | Ctrl+Shift+I | Import image |
 | Ctrl+S | Save | Ctrl+O | Open |
 

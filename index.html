@@ -2133,7 +2133,7 @@ svg.addEventListener('pointerdown', ev => {
     const th = ev.target.closest ? ev.target.closest('[data-tq]') : null, T = sel.size ? tfEnsure() : null;
     if (th && T) { startTf(th.getAttribute('data-tq'), p, ev); return; }
     const hid = hitEl(ev);
-    if (T && inQuad(T.q, p.x, p.y) && (!hid || sel.has(hid))) { startTf('move', p, ev); return; }
+    if (T && inQuad(T.q, p.x, p.y) && (!hid || sel.has(hid))) { if (ev.altKey) { autoKey(selItems().map(it => it.li)); dupInPlace(); tfx = null; } startTf('move', p, ev); return; }
     if (hid) {
       const f = findEl(hid);
       if (f && !curTL().layers[f.li].locked) { if (ev.shiftKey) { sel.has(hid) ? sel.delete(hid) : sel.add(hid); } else sel = new Set([hid]); selPart.clear(); C().layer = f.li; renderAll(); if (sel.has(hid) && !ev.shiftKey) startTf('move', p, ev); return; }
@@ -2323,8 +2323,9 @@ svg.addEventListener('pointermove', ev => {
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 1.5 / zoom) return;
     if (!drag.orig) {
       autoKey(selItems().map(it => it.li)); splitParts();
+      if (ev.altKey && !drag.duped) { dupInPlace(); drag.duped = true; }
       const items = selItems();
-      if (items.length === 1) {
+      if (items.length === 1 && !drag.duped) {
         const bones = getBones(items[0].key);
         if (bones.some(b => b.c === items[0].el.id)) {
           drag.mode = 'ik'; drag.key = items[0].key; drag.id = items[0].el.id; drag.j0 = { x: items[0].el.x, y: items[0].el.y }; drag.changed = true;
@@ -3436,6 +3437,13 @@ function deleteSel() {
   sel.clear(); selPart.clear(); commit();
   if (parts) toast(parts > 1 ? `Deleted ${parts} parts` : 'Deleted. The rest of the shape is still there.');
 }
+/* copies of the selection in the same spot, just above the originals; the copies become the selection */
+function dupInPlace() {
+  const items = selItems(); if (!items.length) return 0;
+  const ns = new Set();
+  for (const it of items) { if (curTL().layers[it.li].locked) continue; const c = Object.assign(clone(it.el), { id: uid() }); const i = it.key.els.indexOf(it.el); it.key.els.splice(i + 1, 0, c); ns.add(c.id); }
+  sel = ns; selPart.clear(); $('#fcount').textContent = `Copying ${ns.size} object${ns.size > 1 ? 's' : ''}`; return ns.size;
+}
 function duplicateSel() {
   splitParts();
   const items = selItems(); if (!items.length) return;
@@ -3470,8 +3478,11 @@ async function convertToSymbol(autoName) {
   const inst = mkEl('instance', { sym: sym.id, x: cx, y: cy, loop: 'loop', first: 0 });
   targetKey.els.splice(insertAt + 1, 0, inst);
   for (const it of items) { const i = it.key.els.indexOf(it.el); if (i >= 0) it.key.els.splice(i, 1); }
-  C().layer = top.li; sel = new Set([inst.id]); libSel = sym.id; commit();
-  if (!autoName) toast(`Made symbol "${name}". Double-click it to add frames inside.`);
+  C().layer = top.li; sel = new Set([inst.id]); libSel = sym.id;
+  const L0 = curTL().layers[top.li]; let renamed = false;
+  if (L0 && DEFAULT_LAYER.test(L0.name.trim()) && L0.keys.every(k => k.els.every(e => e.id === inst.id || (e.type === 'instance' && e.sym === sym.id)))) { L0.name = uniqueLayerName({ layers: curTL().layers.filter(x => x !== L0) }, name); renamed = true; }
+  commit();
+  if (!autoName) toast(`Made symbol "${name}"${renamed ? ' and named its layer to match' : ''}. Double-click it to add frames inside. Modify > Distribute to layers (Ctrl+Shift+D) gives each symbol its own layer.`);
 }
 function placeSymbol(id) {
   if (!canPlace(id)) return toast('A symbol cannot be placed inside itself');
@@ -4417,18 +4428,48 @@ function rotateSel(deg) {
   commit();
 }
 function resetTransform() { const items = editableItems(); if (!items.length) return; for (const { el: e } of items) { e.sx = 1; e.sy = 1; e.rot = 0; } commit(); }
+/* Distribute to layers: each selected object moves to a layer of its own, named after it.
+   The object comes with every keyframe it appears in on its old layer, so animation is kept. */
+const DEFAULT_LAYER = /^(layer|layer \d+|untitled)( \d+)?$/i;
+function objName(e) {
+  if (e.name) return e.name;
+  if (e.type === 'instance') return (P.symbols[e.sym] || {}).name || 'Symbol';
+  if (e.type === 'image') return ((P.images || {})[e.img] || {}).name ? P.images[e.img].name.replace(/\.[a-z0-9]+$/i, '') : 'Picture';
+  return { rect: 'Rectangle', ellipse: 'Oval', path: e.fill && !e.stroke ? 'Brush' : 'Stroke', fill: 'Fill', dabs: 'Paint', erase: 'Erase' }[e.type] || 'Shape';
+}
+function uniqueLayerName(tl, base) { const used = new Set(tl.layers.map(l => l.name)); if (!used.has(base)) return base; let n = 2; while (used.has(`${base} ${n}`)) n++; return `${base} ${n}`; }
 function distributeToLayers() {
-  const items = editableItems(); if (!items.length) return;
-  const tl = curTL(); let at = Math.min(...items.map(it => it.li)) + 1; let n = 0;
-  for (const it of items.slice().reverse()) {
-    const src = tl.layers[it.li]; const i = it.key.els.indexOf(it.el); if (i < 0) continue;
-    it.key.els.splice(i, 1);
-    const name = it.el.type === 'instance' ? (P.symbols[it.el.sym] || {}).name || 'Symbol' : ({ rect: 'Rectangle', ellipse: 'Oval', path: 'Stroke', fill: 'Fill' }[it.el.type] || 'Shape');
-    const l = newLayer(name, src.length);
-    if (it.key.f > 0) l.keys = [{ f: 0, els: [] }, { f: it.key.f, els: [it.el] }]; else l.keys[0].els = [it.el];
-    tl.layers.splice(at, 0, l); n++;
+  splitParts();
+  const items = editableItems(); if (!items.length) return toast('Select the objects to put on their own layers first');
+  const tl = curTL(), bySrc = new Map();
+  for (const it of items) { if (tl.layers[it.li].locked) continue; if (!bySrc.has(it.li)) bySrc.set(it.li, []); bySrc.get(it.li).push(it); }
+  let n = 0, removed = 0; const newSel = new Set();
+  for (const li of [...bySrc.keys()].sort((a, b) => b - a)) {
+    const src = tl.layers[li], list = bySrc.get(li);
+    /* keep the stacking order: the topmost object ends up on the topmost new layer */
+    list.sort((a, b) => b.key.els.indexOf(b.el) - a.key.els.indexOf(a.el));
+    const made = [];
+    for (const it of list) {
+      const id = it.el.id, keys = [];
+      for (const k of src.keys) { const i = k.els.findIndex(e => e.id === id); if (i < 0) continue; const e = k.els.splice(i, 1)[0]; keys.push(Object.assign(clone(Object.fromEntries(Object.entries(k).filter(([p]) => p !== 'els' && p !== 'bones'))), { els: [e] })); }
+      if (!keys.length) continue;
+      const l = newLayer(objName(it.el), src.length); l._base = l.name;
+      l.keys = keys[0].f > 0 ? [{ f: 0, els: [] }, ...keys] : keys;
+      /* a keyframe where the object isn't present becomes an empty key on the new layer */
+      for (const k of src.keys) if (!l.keys.some(x => x.f === k.f) && k.f > l.keys[0].f) { const prev = [...l.keys].reverse().find(x => x.f < k.f); if (prev && prev.els.length) l.keys.push({ f: k.f, els: [] }); }
+      sortKeys(l); made.push(l); newSel.add(id); n++;
+    }
+    tl.layers.splice(li, 0, ...made);
+    const srcAt = tl.layers.indexOf(src);
+    if (src.keys.every(k => !k.els.length) && !src.rig && tl.layers.length > 1) { tl.layers.splice(srcAt, 1); removed++; }
   }
-  toast(`Moved ${n} item${n > 1 ? 's' : ''} onto ${n > 1 ? 'their own layers' : 'its own layer'}`); commit();
+  if (!n) return toast('Those layers are locked');
+  /* name the new layers once the emptied ones are gone, so names stay as plain as possible */
+  for (const l of tl.layers) if (l._base) { l.name = uniqueLayerName({ layers: tl.layers.filter(x => x !== l && !x._base) }, l._base); delete l._base; }
+  sel = newSel; selPart.clear(); C().layer = Math.max(0, Math.min(C().layer, tl.layers.length - 1));
+  const it0 = findEl([...newSel][0]); if (it0) C().layer = it0.li;
+  commit();
+  toast(`Put ${n} object${n > 1 ? 's' : ''} on ${n > 1 ? 'their own layers' : 'its own layer'}, named after ${n > 1 ? 'them' : 'it'}${removed ? '. The layer they came from was empty, so it was removed' : ''}.`);
 }
 function copyFrames() {
   const l = curLayer(), k = l && keyAt(l, C().frame); if (!k) return toast('There is no keyframe here to copy');
@@ -4739,7 +4780,7 @@ const MENUS = {
   modify: () => [
     { label: 'Convert to symbol…', key: 'F8', run: convertToSymbol, disabled: !sel.size },
     { label: 'Convert layers to symbol…', run: layersToSymbol },
-    { label: 'Distribute to layers', run: distributeToLayers, disabled: !sel.size },
+    { label: 'Distribute to layers', key: 'Ctrl+Shift+D', run: distributeToLayers, disabled: !sel.size },
     { label: 'Arrange', sub: [{ label: 'Bring to front', run: () => arrange('front') }, { label: 'Bring forward', run: () => arrange('forward') }, { label: 'Send backward', run: () => arrange('backward') }, { label: 'Send to back', run: () => arrange('back') }] },
     { label: 'Transform', sub: [{ label: 'Flip horizontal', run: () => flipSel('h') }, { label: 'Flip vertical', run: () => flipSel('v') }, { label: 'Rotate 90° clockwise', run: () => rotateSel(90) }, { label: 'Rotate 90° counterclockwise', run: () => rotateSel(-90) }, { label: 'Rotate 180°', run: () => rotateSel(180) }, '-', { label: 'Remove scale and rotation', run: resetTransform }] }, '-',
     { label: 'Document…', run: () => MENUS.file().find(x => x && x.label === 'Document settings…').run() },
@@ -4764,8 +4805,13 @@ const MENUS = {
 const menubar = $('#menubar');
 
 /* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
-const APP_VERSION = '0.11.1', APP_BUILD = '2026-12-22';
+const APP_VERSION = '0.12.0', APP_BUILD = '2026-12-22';
 const CHANGES = [
+  { v: '0.12.0', d: '2026-12-22', items: [
+    'Distribute to layers (Ctrl+Shift+D, or Modify menu, or right-click): each selected object gets a layer named after it, such as its symbol name, and takes its animation with it. An emptied layer is removed.',
+    'Converting to symbol renames a plain "Layer 3" style layer to the symbol name when the symbol is all it holds.',
+    'Hold Option (Alt) and drag to drag out a copy, with the Selection or Transform tool.'
+  ] },
   { v: '0.11.1', d: '2026-12-22', items: [
     'Undo and redo keys work again after you have used a slider, colour or number box in a panel.',
     'Large Undo and Redo buttons under Width in the toolbar.',
@@ -5872,7 +5918,7 @@ document.addEventListener('keydown', ev => {
     const lk = k.toLowerCase();
     if (lk === 'z' || ev.code === 'KeyZ') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
     else if (lk === 'y' || ev.code === 'KeyY') { ev.preventDefault(); redo(); }
-    else if (lk === 'd') { ev.preventDefault(); duplicateSel(); }
+    else if (lk === 'd') { ev.preventDefault(); if (ev.shiftKey) distributeToLayers(); else duplicateSel(); }
     else if (lk === 'c') { ev.preventDefault(); copySel(false); }
     else if (lk === 'x') { ev.preventDefault(); copySel(true); }
     else if (lk === 'v') { if (ev.shiftKey) { ev.preventDefault(); pasteClip(null); } /* plain Ctrl+V arrives as a paste event, which can carry a picture */ }
