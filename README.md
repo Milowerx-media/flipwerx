@@ -32,6 +32,7 @@ Loopwerx opens with a small example: a face whose mouth is a symbol, with the mo
 - Frame labels, onion skin, motion guides, and classic and shape tweens with easing.
 - Drag keyframes to move them. Alt-drag copies, and Shift-click selects more than one.
 - Zoom the timeline with 1 and 2 after clicking in it, or with Ctrl and the mouse wheel.
+- Layer opacity, from the Layer panel or by right-clicking a layer.
 
 ### Drawing
 - **Pencil (Y):** an even line in the stroke colour, with ink, smooth and straighten modes.

@@ -2,6 +2,10 @@
 
 The version shows in the top bar of the app. Click it to see this list inside Loopwerx.
 
+## 0.11.0 (2026-12-22)
+
+- Layer opacity: a slider in the Layer panel, or right-click a layer and choose Layer opacity. The timeline shows the percentage next to the layer name, and exports use it too.
+
 ## 0.10.0 (2026-12-13)
 
 - Transform tool (Q): scale, rotate and skew anything you select, including several objects and symbols at once. Ctrl or Cmd on a corner distorts it; add Shift for perspective. The pivot can be dragged, and there are flip buttons.

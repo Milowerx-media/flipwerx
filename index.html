@@ -121,6 +121,7 @@ label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12
 .overlay .rjoint{fill:#fff;stroke:#5ac8fa;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:crosshair}
 .overlay .rjoint.on{stroke:#ff9f0a}
 .overlay .rbase{fill:#5ac8fa;stroke:#fff;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:move}
+.lop{font-style:normal;font:10px var(--mono);color:var(--muted);margin-left:6px;padding:0 4px;border:1px solid var(--line);border-radius:6px}
 .posek{position:absolute;top:2px;width:8px;height:8px;margin-left:-4px;background:#5ac8fa;border:1px solid #e8f8ff;transform:rotate(45deg);z-index:3;cursor:ew-resize;box-sizing:border-box}
 .posek.hold{background:#1d5f78}
 .posek.pmove{outline:1px dashed #fff}
@@ -962,7 +963,7 @@ function primsOf(tl, f0, depth, over) {
     const f = lovFrame(over, l, f0); if (f < 0) continue;
     const k = keyAt(l, f); if (!k) continue;
     const ps = layerPrims(frameEls(l, k, f), f - k.f, depth), skn = l.rig ? rigSkin(l, f) : null;
-    for (const p of (skn ? skinPrims(ps, skn) : ps)) out.push(p);
+    const la = (l.alpha == null ? 1 : l.alpha); for (const p of (skn ? skinPrims(ps, skn) : ps)) out.push(la < 1 ? Object.assign({}, p, { alpha: (p.alpha == null ? 1 : p.alpha) * la }) : p);
   }
   return out;
 }
@@ -1795,6 +1796,7 @@ function renderTL(tl, f0, o) {
     const k = keyAt(l, f); if (!k) continue;
     const lg = S('g');
     if (l.type === 'guide') lg.setAttribute('opacity', .6);
+    else if ((l.alpha == null ? 1 : l.alpha) < 1) lg.setAttribute('opacity', (l.alpha == null ? 1 : l.alpha));
     if (o.interactive) { lg.setAttribute('data-layer', i); if (l.locked) lg.setAttribute('pointer-events', 'none'); }
     const skn = l.rig ? rigSkin(l, f) : null;
     if (skn) { latticeSVG(lg, skinPrims(layerPrims(frameEls(l, k, f), f - k.f, depth), skn)); if (o.interactive) lg.setAttribute('data-rigged', '1'); g.appendChild(lg); continue; }
@@ -1891,7 +1893,9 @@ function drawTL(c, tl, f0, depth, over) {
     const l = tl.layers[i]; if (!l.visible || l.type === 'guide') continue;
     const f = lovFrame(over, l, f0); if (f < 0) continue;
     const k = keyAt(l, f); if (!k) continue;
-    const els = frameEls(l, k, f), off = f - k.f, skn = l.rig ? rigSkin(l, f) : null;
+    const els = frameEls(l, k, f), off = f - k.f, skn = l.rig ? rigSkin(l, f) : null, la = (l.alpha == null ? 1 : l.alpha);
+    if (la <= 0) continue;
+    if (la < 1) { const base = c.globalAlpha, x = pushLayer(c); x.globalAlpha = 1; if (skn) drawPrims(x, skinPrims(layerPrims(els, off, depth), skn), 1); else for (const e of els) drawEl(x, e, off, depth); popLayer(c, x, base * la); continue; }
     if (skn) { drawPrims(c, skinPrims(layerPrims(els, off, depth), skn), 1); continue; }
     if (els.some(e => e.type === 'erase' || (e.type === 'dabs' && e.erase))) { const base = c.globalAlpha; const x = pushLayer(c); for (const e of els) drawEl(x, e, off, depth); popLayer(c, x, base); }
     else for (const e of els) drawEl(c, e, off, depth);
@@ -2911,7 +2915,7 @@ function renderTimeline() {
     h += `<div class="row ${li === c.layer || layerSel.has(li) ? 'on' : ''}" data-li="${li}"><div class="lname">` +
       `<button data-act="vis" class="${l.visible ? '' : 'off'}" title="${l.visible ? 'Hide layer' : 'Show layer'}" aria-label="Toggle visibility">${l.visible ? EYE : EYE_OFF}</button>` +
       `<button data-act="lock" class="${l.locked ? '' : 'off'}" title="${l.locked ? 'Unlock layer' : 'Lock layer'}" aria-label="Toggle lock">${l.locked ? LOCK : LOCK_OFF}</button>` +
-      `<span class="nm" title="Double-click to rename. Drag to reorder, or onto the trash to delete.">${l.type === 'guide' ? '<i class="lt">⌇</i>' : l.follow ? '<i class="lt">↳</i>' : ''}${esc(l.name)}</span></div><div class="cells" style="width:${cols * CW}px">`;
+      `<span class="nm" title="Double-click to rename. Drag to reorder, or onto the trash to delete.">${l.type === 'guide' ? '<i class="lt">⌇</i>' : l.follow ? '<i class="lt">↳</i>' : ''}${esc(l.name)}${l.alpha != null && l.alpha < 1 && l.type !== 'guide' ? `<i class="lop" title="Layer opacity">${Math.round(l.alpha * 100)}%</i>` : ''}</span></div><div class="cells" style="width:${cols * CW}px">`;
     for (const k of l.keys) {
       const e = spanEnd(l, k), w = e - k.f + 1; if (w < 1) continue;
       let lbl = '';
@@ -3490,6 +3494,7 @@ function layerSection() {
       <label for="p-lname">Name<input type="text" id="p-lname" data-k="lname" value="${esc(l.name)}"></label>
       <label for="p-ltype">Type<select id="p-ltype" data-k="ltype"><option value="normal" ${isG ? '' : 'selected'}>Normal</option><option value="guide" ${isG ? 'selected' : ''}>Motion guide</option></select></label>
     </div>
+    ${isG ? '' : `<label for="p-lalpha" style="margin-top:8px">Layer opacity <span class="hint" style="margin:0">${Math.round((l.alpha == null ? 1 : l.alpha) * 100)}%</span><input type="range" id="p-lalpha" data-k="lalpha" min="0" max="100" value="${Math.round((l.alpha == null ? 1 : l.alpha) * 100)}"></label>`}
     ${isG ? '<p class="hint">Draw one brush stroke on this layer. Tweens on layers that follow it travel along the stroke. Guide layers never show in exports or inside symbols.</p>' :
       `<label for="p-follow" style="margin-top:8px">Follow guide<select id="p-follow" data-k="follow"><option value="">None</option>${guides.map(g => `<option value="${g.id}" ${l.follow === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>${guides.length ? '' : '<p class="hint">Set another layer\'s Type to Motion guide to make a path to follow.</p>'}`}
   </div>`;
@@ -3729,6 +3734,7 @@ props.addEventListener('input', ev => {
   const t = ev.target;
   if (t.dataset.wb) { wbrush[t.dataset.wb] = +t.value; saveWB(); const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + (t.dataset.wb === 'size' ? ' px' : '%'); if (wRing) wRing.setAttribute('r', wbrush.size / 2); return; }
   if (t.dataset.k === 'rsoft' && rbSel) { const L = curTL().layers[rbSel.li]; if (L && L.rig) { L.rig.soft = (+t.value) / 100; wHeatCache = null; const sp = t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + '%'; renderStage(); } return; }
+  if (t.dataset.k === 'lalpha') { const L = curLayer(); if (L) { const a = clamp(Math.round(+t.value) / 100, 0, 1); if (a >= 1) delete L.alpha; else L.alpha = a; const sp = t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + '%'; renderStage(); } return; }
   if (t.dataset.vb) { const k = t.dataset.vb; if (k === 'press' || k === 'taper') vbrush[k] = t.checked; else if (k === 'min') vbrush.min = (+t.value) / 100; else vbrush[k] = +t.value; saveVB(); const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp && t.type === 'range') sp.textContent = t.value + (k === 'size' ? ' px' : '%'); return; }
   if (t.dataset.pk) { const k = t.dataset.pk; if (k === 'soft' || k === 'erase') paint[k] = t.checked; else if (k === 'press') { paint.lv = t.checked ? 'pressure' : 'flow'; if (t.checked) { paint.opMin = paint.opMin ?? 0; paint.flMin = paint.flMin ?? 0; } } else if (k === 'minp') paint.min = (+t.value) / 100; else paint[k] = +t.value; const sp = t.closest('label') && t.closest('label').querySelector('.hint'); if (sp && t.type === 'range') sp.textContent = t.value + (k === 'size' ? ' px' : k === 'smooth' || k === 'gscale' ? '' : '%'); return; }
   if (t.type === 'range' && t.dataset.k) { const sp = t.closest('label').querySelector('.hint'); if (sp) sp.textContent = t.value + '%'; for (const it of editableItems()) applyProp(it.el, t.dataset.k, t.value); renderStage(); return; } if (t.type !== 'color') return;
@@ -3763,6 +3769,7 @@ props.addEventListener('change', ev => {
   else if (k === 'lppin') { const it = editableItems()[0]; if (!it || it.el.type !== 'instance') return; const e = it.el; e.lov = e.lov || {}; e.lov.pin = e.lov.pin || {}; if (v === '') delete e.lov.pin[t.dataset.lid]; else e.lov.pin[t.dataset.lid] = +v; cleanLov(e); }
   else if (k === 'cname' || k === 'cstart' || k === 'cvol' || k === 'csync') { for (const id of clipSel) { const fc = findClip(id); if (!fc) continue; const c = fc.c; if (k === 'cname') { if (v.trim()) c.name = v.trim(); } else if (k === 'cstart') c.start = Math.max(0, (+v || 1) - 1); else if (k === 'cvol') c.vol = clamp((+v || 0) / 100, 0, 2); else c.sync = v === 'event' ? 'event' : 'stream'; } }
   else if (k === 'lname') { if (!l || !v.trim()) return; l.name = v.trim(); }
+  else if (k === 'lalpha') { if (!l) return; const a = clamp(Math.round(+v) / 100, 0, 1); if (a >= 1) delete l.alpha; else l.alpha = a; }
   else if (k === 'ltype') { if (!l) return; if (v === 'guide') { l.type = 'guide'; delete l.follow; const tl = curTL(), i = tl.layers.indexOf(l); const below = tl.layers[i + 1]; if (below && below.type !== 'guide' && !below.follow) below.follow = l.id; } else { delete l.type; curTL().layers.forEach(x => { if (x.follow === l.id) delete x.follow; }); } }
   else if (k === 'follow') { if (!l) return; if (v) l.follow = v; else delete l.follow; }
   else if (k === 'ease') { if (!fk) return; fk.ease = v; }
@@ -4553,7 +4560,10 @@ function layerMenu(li) {
     { label: 'New motion guide layer', run: () => addLayer(true) },
   ];
   if (!l) return items.concat(['-', { label: 'Delete current layer', run: deleteLayer, disabled: tl.layers.length < 2 }]);
+  const setA = a => { for (const i of (multi.length > 1 ? multi : [li])) { const L = tl.layers[i]; if (a >= 1) delete L.alpha; else L.alpha = a; } commit(); };
+  const curA = l.alpha == null ? 1 : l.alpha;
   return [{ header: multi.length > 1 ? `${multi.length} layers selected` : `Layer: ${l.name}` }, ...items, '-',
+    { label: 'Layer opacity', sub: () => [1, .75, .5, .25, .1].map(a => ({ label: Math.round(a * 100) + '%', checked: Math.abs(curA - a) < .005, run: () => setA(a) })).concat(['-', { label: 'Other…', run: async () => { const v = await askText('Layer opacity', 'Opacity (0 to 100%)', String(Math.round(curA * 100))); if (v != null && v !== '' && isFinite(parseFloat(v))) setA(clamp(parseFloat(v) / 100, 0, 1)); } }]) }, '-',
     { label: 'Rename…', run: () => renameLayer(li) },
     { label: 'Duplicate layer', run: () => duplicateLayer(li) },
     { label: 'Delete layer', run: () => { C().layer = li; deleteLayer(); }, disabled: tl.layers.length < 2 }, '-',
@@ -4740,8 +4750,11 @@ const MENUS = {
 const menubar = $('#menubar');
 
 /* ---------- version: bump APP_VERSION and add a CHANGES entry with every update ---------- */
-const APP_VERSION = '0.10.0', APP_BUILD = '2026-12-13';
+const APP_VERSION = '0.11.0', APP_BUILD = '2026-12-22';
 const CHANGES = [
+  { v: '0.11.0', d: '2026-12-22', items: [
+    'Layer opacity: a slider in the Layer panel, or right-click a layer and choose Layer opacity. The timeline shows the percentage next to the layer name, and exports use it too.'
+  ] },
   { v: '0.10.0', d: '2026-12-13', items: [
     'Transform tool (Q): scale, rotate and skew anything you select, including several objects and symbols at once. Ctrl or Cmd on a corner distorts it; add Shift for perspective. The pivot can be dragged.',
     'The Lattice is now called Warp (W). Switching to it with art selected wraps that art so the 16-point grid can bend it straight away.',
